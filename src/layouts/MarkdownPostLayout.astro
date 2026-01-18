@@ -5,32 +5,116 @@ import BaseLayout from "./BaseLayout.astro";
 ---
 
 <BaseLayout pageTitle={post.data.title}>
-  <div class="lg:max-w-3xl mx-auto">
-    <h1
-      class="text-4xl font-bold mb-2"
-      transition:name={`hero ${post.data.title} title`}
-    >
-      {post.data.title}
-    </h1>
-    <p class="mb-5" transition:name={`hero ${post.data.title} author`}>
-      <span class="font-normal">
-        {post.data.author}
-      </span>
-      <span class="">
-        {new Date(post.data.pubDate).toLocaleDateString()}
-      </span>
-    </p>
-    <div class="w-full h-[400px] lg:h-[600px] mb-3">
+  <article class="post-layout">
+    <header class="post-header">
+      <h1 class="post-title" transition:name={`hero ${post.data.title} title`}>
+        {post.data.title}
+      </h1>
+      <p
+        class="post-metadata"
+        transition:name={`hero ${post.data.title} author`}
+      >
+        <span class="author">{post.data.author}</span>
+        <span class="date">
+          {new Date(post.data.pubDate).toLocaleDateString()}
+        </span>
+      </p>
+    </header>
+
+    <div class="featured-image-container">
       <Image
         transition:name={`hero ${post.data.title} img`}
         transition:animate={"initial"}
         src={post.data.cover}
-        class="h-full w-full object-contain"
-        alt={''}
+        class="featured-image"
+        alt={post.data.title}
       />
     </div>
-    <article class="prose dark:prose-invert max-w-4xl">
+
+    <div class="post-content">
       <slot />
-    </article>
-  </div>
+    </div>
+  </article>
 </BaseLayout>
+
+<style>
+  .post-layout {
+    max-width: var(--max-width-text);
+    margin-inline: auto;
+    padding-top: var(--spacing-xl);
+  }
+
+  .post-header {
+    margin-bottom: var(--spacing-lg);
+  }
+
+  .post-title {
+    font-size: 3rem;
+    margin-bottom: var(--spacing-sm);
+  }
+
+  .post-metadata {
+    font-size: 1.125rem;
+    opacity: 0.8;
+  }
+
+  .author {
+    font-weight: 600;
+    margin-right: 1rem;
+  }
+
+  .featured-image-container {
+    margin-bottom: var(--spacing-xl);
+    border-radius: 12px;
+    overflow: hidden;
+    background-color: rgba(0, 0, 0, 0.05);
+  }
+
+  .featured-image {
+    width: 100%;
+    height: auto;
+    max-height: 500px;
+    object-fit: contain;
+  }
+
+  /* Basic Prose Styling */
+  .post-content {
+    line-height: 1.8;
+  }
+
+  .post-content :global(p) {
+    margin-bottom: var(--spacing-md);
+  }
+
+  .post-content :global(h2) {
+    margin-top: var(--spacing-xl);
+    margin-bottom: var(--spacing-md);
+  }
+
+  .post-content :global(h3) {
+    margin-top: var(--spacing-lg);
+    margin-bottom: var(--spacing-sm);
+  }
+
+  .post-content :global(ul, ol) {
+    margin-bottom: var(--spacing-md);
+    padding-left: var(--spacing-lg);
+  }
+
+  .post-content :global(li) {
+    margin-bottom: var(--spacing-xs);
+  }
+
+  .post-content :global(img) {
+    border-radius: 8px;
+    margin-block: var(--spacing-lg);
+  }
+
+  .post-content :global(blockquote) {
+    border-left: 4px solid var(--accent-color);
+    padding-left: var(--spacing-md);
+    font-style: italic;
+    margin-block: var(--spacing-lg);
+    opacity: 0.9;
+  }
+</style>

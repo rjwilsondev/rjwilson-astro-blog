@@ -7,12 +7,12 @@ const pageTitle = "My Astro Learning Blog";
 ---
 
 <BaseLayout pageTitle={pageTitle}>
-  <div>
-    <h2 class="text-xl font-normal font-serif text-center" >Recent Posts</h2>
-    <ul class="space-y-3 mx-auto">
+  <div class="blog-container">
+    <h2 class="blog-title">Recent Posts</h2>
+    <ul class="posts-list">
       {
         allPosts.map((post) => (
-          <li class="mx-auto w-[300px] md:w-[550px] ">
+          <li>
             <PostPreview post={post} />
           </li>
         ))
@@ -20,3 +20,29 @@ const pageTitle = "My Astro Learning Blog";
     </ul>
   </div>
 </BaseLayout>
+
+<style>
+  .blog-container {
+    padding-top: var(--spacing-lg);
+  }
+
+  .blog-title {
+    text-align: center;
+    margin-bottom: var(--spacing-xl);
+    font-weight: 500;
+  }
+
+  .posts-list {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-lg);
+  }
+
+  .posts-list li {
+    width: 100%;
+    max-width: var(--max-width-text);
+  }
+</style>

@@ -1,45 +1,17 @@
 ---
-import "@fontsource-variable/roboto-slab";
-//Roboto Flex
-import "@fontsource-variable/roboto-flex"; // Defaults to wght axis
-import "@fontsource-variable/roboto-flex/wght.css"; // Specify axis
-
 import Navigation from "../components/Navigation.astro";
-// import Footer from "../components/Footer.astro";
-import { ClientRouter  } from "astro:transitions";
+import Footer from "../components/Footer.astro";
+import "../styles/global.css";
 const { pageTitle } = Astro.props;
 ---
 
-<html lang="en" class="overflow-y-scroll">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width" />
     <meta name="generator" content={Astro.generator} />
     <title>{pageTitle}</title>
-    <style>
-      ::-webkit-scrollbar {
-        width: 0.75rem;
-      }
-
-      ::-webkit-scrollbar-track {
-        background-color: #f9fbf7;
-      }
-
-      :is(.dark)::-webkit-scrollbar-track {
-        background-color: #000;
-      }
-
-      ::-webkit-scrollbar-thumb {
-        --tw-bg-opacity: 1;
-        background-color: #EEE;
-      }
-
-      ::-webkit-scrollbar-thumb:hover {
-        --tw-bg-opacity: 1;
-        background-color: #DDD;
-      }
-    </style>
     <script is:inline>
       const theme = (() => {
         if (
@@ -73,19 +45,15 @@ const { pageTitle } = Astro.props;
         // Pass the incoming document to set the theme on it
         localStorage.theme === "dark"
           ? ev.newDocument.documentElement.classList.add("dark")
-          : ev.newDocument.documentElement.classList.remove("remove");
-        console.log("before swap");
+          : ev.newDocument.documentElement.classList.remove("dark");
       });
     </script>
-    <ClientRouter  fallback="none" />
   </head>
-  <body
-    class="dark:bg-[#0c1f10] dark:text-neutral-50 bg-[#fefef4] text-green-950 transition-colors duration-500"
-  >
+  <body>
     <Navigation />
-    <main class="mx-auto md:max-w-4xl" id="main">
+    <main class="container" id="main">
       <slot />
     </main>
-    <!-- <Footer /> -->
+    <Footer />
   </body>
 </html>

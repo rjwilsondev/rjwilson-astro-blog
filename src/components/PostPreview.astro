@@ -2,25 +2,88 @@
 import { Image } from "astro:assets";
 
 const { post } = Astro.props;
-console.log({post})
+console.log({ post });
 ---
 
-<article class="border-2 p-4">
-  <a class="text-lg font-normal" href={`/blog/${post.id}`}>{post.data.title}</a>
-  <p class="mb-5">
-    <span class="font-normal">
-      {post.author}
-    </span>
-    <span class="">
-      {new Date(post.data.pubDate).toLocaleDateString()}
-    </span>
-  </p>
+<article class="post-preview">
+  <div class="header">
+    <a class="title" href={`/blog/${post.id}`}>{post.data.title}</a>
+    <p class="metadata">
+      <span class="author">{post.author}</span>
+      <span class="date">
+        {new Date(post.data.pubDate).toLocaleDateString()}
+      </span>
+    </p>
+  </div>
   <Image
     transition:name={`hero ${post.data.title} img`}
     transition:animate={"initial"}
-    class="w-auto mx-auto h-72"
+    class="cover-image"
     alt=""
     src={post.data.cover}
   />
-  <div class="dark:text-slate-300">{post.description}</div>
+  <div class="description">{post.data.description || post.description}</div>
 </article>
+
+<style>
+  .post-preview {
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    padding: var(--spacing-md);
+    background-color: rgba(0, 0, 0, 0.02);
+    transition:
+      transform 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  :global(.dark) .post-preview {
+    border-color: rgba(255, 255, 255, 0.1);
+    background-color: rgba(255, 255, 255, 0.02);
+  }
+
+  .post-preview:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent-color);
+  }
+
+  .header {
+    margin-bottom: var(--spacing-md);
+  }
+
+  .title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    text-decoration: none;
+    display: block;
+    margin-bottom: var(--spacing-xs);
+  }
+
+  .metadata {
+    font-size: 0.875rem;
+    opacity: 0.8;
+  }
+
+  .author {
+    font-weight: 500;
+    margin-right: 0.5rem;
+  }
+
+  .cover-image {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 4px;
+    margin-bottom: var(--spacing-md);
+  }
+
+  .description {
+    font-size: 1rem;
+    line-height: 1.6;
+    opacity: 0.9;
+  }
+
+  :global(.dark) .description {
+    color: var(--text-color);
+    opacity: 0.8;
+  }
+</style>

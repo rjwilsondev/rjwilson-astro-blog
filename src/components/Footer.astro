@@ -1,15 +1,55 @@
 ---
-// const platform = "github";
-// const username = "rjwilsondev";
+const today = new Date();
 ---
 
-<footer class="h-[180px] w-full flex flex-col justify-center items-center">
-  <div class="lg:max-w-5xl m-auto grid gap-x-5 gap-y-1 grid-cols-2 text-center">
-    <p>Github</p>
-    <p>LinkedIn</p>
-    <p>Twitter</p>
-    <p>Contact</p>
+<footer>
+  <div class="footer-links">
+    <a href="https://github.com/rjwilsondev">Github</a>
+    <a href="https://linkedin.com/in/rjwilsondev">LinkedIn</a>
+    <a href="https://twitter.com/rjwilsondev">Twitter</a>
+    <a href="mailto:ryan@ryanwilson.dev">Contact</a>
   </div>
-  <a href="#main" class="block pb-1">Back to top</p>
-  <p class="block pb-1">All rights reserved © RJ Wilson 2023</p>
+  <a href="#main" class="back-to-top">Back to top</a>
+  <p class="copyright">
+    Made with ❤️ by RJ Wilson {today.getFullYear()}
+  </p>
 </footer>
+
+<style>
+  footer {
+    padding-block: var(--spacing-xxl) var(--spacing-xl);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-md);
+    text-align: center;
+  }
+
+  .footer-links {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--spacing-sm) var(--spacing-lg);
+    margin-bottom: var(--spacing-md);
+  }
+
+  .footer-links a {
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .back-to-top {
+    font-size: 0.875rem;
+    text-decoration: none;
+    opacity: 0.8;
+  }
+
+  .back-to-top:hover {
+    opacity: 1;
+    text-decoration: underline;
+  }
+
+  .copyright {
+    font-size: 0.875rem;
+    opacity: 0.7;
+  }
+</style>

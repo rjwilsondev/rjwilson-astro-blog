@@ -1,0 +1,85 @@
+---
+import { Image } from "astro:assets";
+import meImage from "../img/me.png";
+---
+
+<section class="about-me">
+  <div class="bio-header">
+    <Image
+      src={meImage}
+      width={100}
+      height={100}
+      format="webp"
+      loading="eager"
+      densities={[1.5, 2]}
+      class="profile-image"
+      alt="Ryan Wilson"
+    />
+    <div class="title-area">
+      <h1>Ryan Wilson</h1>
+      <p class="subtitle">Software Developer & Lifelong Learner</p>
+    </div>
+  </div>
+
+  <div class="bio-content">
+    <p>
+      I'm a developer focused on building clean, performant web applications. I
+      enjoy exploring modern technologies like React, ASP.NET, and Astro,
+      sharing my journey through technical writing and open-source projects.
+    </p>
+  </div>
+</section>
+
+<style>
+  .about-me {
+    margin-top: var(--spacing-xl);
+    max-width: var(--max-width-text);
+  }
+
+  .bio-header {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-lg);
+    margin-bottom: var(--spacing-lg);
+  }
+
+  .profile-image {
+    width: 6rem;
+    height: 6rem;
+    border-radius: 1rem;
+    object-fit: cover;
+    box-shadow:
+      0 4px 6px -1px rgba(0, 0, 0, 0.1),
+      0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  }
+
+  .title-area h1 {
+    margin-bottom: 0;
+    font-size: 2.25rem;
+  }
+
+  .subtitle {
+    font-size: 1.125rem;
+    opacity: 0.8;
+    margin-bottom: 0;
+  }
+
+  .bio-content p {
+    font-size: 1.25rem;
+    line-height: 1.6;
+    color: var(--text-color);
+  }
+
+  @media (max-width: 640px) {
+    .bio-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--spacing-md);
+    }
+
+    .profile-image {
+      width: 5rem;
+      height: 5rem;
+    }
+  }
+</style>
