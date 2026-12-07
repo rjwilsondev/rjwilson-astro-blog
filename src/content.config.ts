@@ -9,6 +9,7 @@ const blogCollection = defineCollection({
     description: z.string(),
     author: z.string(),
     cover: image(),
+    imageAlt: z.string(),
     tags: z.array(z.string()),
   }),
 });

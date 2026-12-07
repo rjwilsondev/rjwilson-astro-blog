@@ -41,41 +41,35 @@ const { pageTitle } = Astro.props;
       }
     </style>
     <script is:inline>
-      const theme = (() => {
-        if (
-          typeof localStorage !== "undefined" &&
-          localStorage.getItem("theme")
-        ) {
-          return localStorage.getItem("theme");
-        }
-        if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
-          return "dark";
-        }
-        return "light";
+      (() => {
+        const storageKey = "theme";
+
+        const getTheme = () => {
+          const stored = localStorage.getItem(storageKey);
+          if (stored === "dark" || stored === "light") return stored;
+          return window.matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
+        };
+
+        const applyTheme = (root, theme) => {
+          root.classList.remove("light");
+          root.classList.toggle("dark", theme === "dark");
+        };
+
+        const theme = getTheme();
+        applyTheme(document.documentElement, theme);
+        localStorage.setItem(storageKey, theme);
+
+        if (window.__themeSwapBound) return;
+        window.__themeSwapBound = true;
+
+        document.addEventListener("astro:before-swap", (event) => {
+          const nextTheme =
+            localStorage.getItem(storageKey) === "dark" ? "dark" : "light";
+          applyTheme(event.newDocument.documentElement, nextTheme);
+        });
       })();
-
-      const setTheme = (newTheme) => {
-        if (
-          typeof localStorage !== "undefined" &&
-          (newTheme === "dark" || newTheme === "light")
-        )
-          localStorage.setItem("theme", newTheme);
-      };
-
-      if (theme === "light") {
-        document.documentElement.classList.remove("dark");
-      } else {
-        document.documentElement.classList.add("dark");
-      }
-      setTheme(theme);
-
-      document.addEventListener("astro:before-swap", (ev) => {
-        // Pass the incoming document to set the theme on it
-        localStorage.theme === "dark"
-          ? ev.newDocument.documentElement.classList.add("dark")
-          : ev.newDocument.documentElement.classList.remove("remove");
-        console.log("before swap");
-      });
     </script>
     <ClientRouter  fallback="none" />
   </head>

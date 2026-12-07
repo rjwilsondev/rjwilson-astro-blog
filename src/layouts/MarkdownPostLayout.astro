@@ -2,6 +2,7 @@
 const { post } = Astro.props;
 import { Image } from "astro:assets";
 import BaseLayout from "./BaseLayout.astro";
+import { formatPubDate } from "../lib/formatPubDate";
 ---
 
 <BaseLayout pageTitle={post.data.title}>
@@ -17,7 +18,7 @@ import BaseLayout from "./BaseLayout.astro";
         {post.data.author}
       </span>
       <span class="">
-        {new Date(post.data.pubDate).toLocaleDateString()}
+        {formatPubDate(post.data.pubDate)}
       </span>
     </p>
     <div class="w-full h-[400px] lg:h-[600px] mb-3">
@@ -26,7 +27,7 @@ import BaseLayout from "./BaseLayout.astro";
         transition:animate={"initial"}
         src={post.data.cover}
         class="h-full w-full object-contain"
-        alt={''}
+        alt={post.data.imageAlt}
       />
     </div>
     <article class="prose dark:prose-invert max-w-4xl">
