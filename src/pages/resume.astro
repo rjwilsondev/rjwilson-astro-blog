@@ -1,0 +1,470 @@
+---
+import { Font } from "astro:assets";
+
+const description =
+  "Resume of Ryan Wilson, software engineer in Baltimore, MD.";
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
+    <title>Ryan Wilson — Resume</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="canonical" href={new URL("/resume", Astro.site)} />
+    <Font cssVariable="--font-geist" preload />
+    <Font cssVariable="--font-fraunces" preload />
+    <style is:global>
+      @page {
+        size: letter;
+        margin: 0.5in;
+      }
+
+      :root {
+        color-scheme: light;
+        --ink: #1c1c1c;
+        --navy: #1a365d;
+        --rule: #1c1c1c;
+        --desk: #e6e4e1;
+        --sheet: #fff;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background: var(--desk);
+        color: var(--ink);
+        font-family: var(--font-geist), sans-serif;
+        font-size: 10.5pt;
+        line-height: 1.35;
+      }
+
+      .toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: min(8.5in, calc(100% - 2rem));
+        margin: 1.25rem auto 0.75rem;
+        font-size: 0.95rem;
+      }
+
+      .toolbar a {
+        color: var(--navy);
+        font-family: var(--font-fraunces), serif;
+        font-size: 1.15rem;
+        text-decoration: none;
+      }
+
+      .toolbar button {
+        background: var(--navy);
+        border: 0;
+        border-radius: 4px;
+        color: #fff;
+        cursor: pointer;
+        font: inherit;
+        padding: 0.4rem 0.75rem;
+      }
+
+      .toolbar button:focus-visible,
+      .page a:focus-visible {
+        outline: 2px solid var(--navy);
+        outline-offset: 3px;
+      }
+
+      .sheet-wrap {
+        display: flex;
+        justify-content: center;
+        padding: 0 1rem 2.5rem;
+      }
+
+      .page {
+        width: 8.5in;
+        min-height: 11in;
+        padding: 0.5in;
+        background: var(--sheet);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      }
+
+      h1,
+      h2,
+      h3 {
+        font-weight: 560;
+        line-height: 1.15;
+      }
+
+      h1 {
+        margin: 0;
+        font-family: var(--font-fraunces), serif;
+        font-size: 26pt;
+        font-weight: 560;
+        letter-spacing: -0.02em;
+      }
+
+      .headline {
+        margin: 0.15rem 0 0;
+        color: var(--navy);
+        font-family: var(--font-fraunces), serif;
+        font-size: 16pt;
+        font-weight: 500;
+      }
+
+      .contact {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.3rem 1.15rem;
+        margin: 0.55rem 0 0;
+        padding: 0.35rem 0 0.45rem;
+        border-bottom: 1.5px solid var(--rule);
+        list-style: none;
+      }
+
+      .contact li {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+
+      .contact svg {
+        flex: none;
+        width: 0.95rem;
+        height: 0.95rem;
+      }
+
+      .contact a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .contact a:hover {
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+
+      .summary {
+        margin: 0.7rem 0 0;
+      }
+
+      h2 {
+        margin: 0.85rem 0 0;
+        padding-bottom: 0.12rem;
+        border-bottom: 1.5px solid var(--rule);
+        color: var(--navy);
+        font-family: var(--font-fraunces), serif;
+        font-size: 12.5pt;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        break-after: avoid;
+      }
+
+      .entry {
+        margin-top: 0.6rem;
+        break-inside: avoid;
+      }
+
+      .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 1rem;
+      }
+
+      h3,
+      .when,
+      .where,
+      .position {
+        margin: 0;
+      }
+
+      h3 {
+        font-size: 11pt;
+        font-weight: 650;
+      }
+
+      .when,
+      .where {
+        text-align: right;
+        white-space: nowrap;
+      }
+
+      .position,
+      .where {
+        font-style: italic;
+      }
+
+      .bullets {
+        margin: 0.28rem 0 0;
+        padding-left: 1.15rem;
+      }
+
+      .bullets li {
+        margin: 0.16rem 0;
+        padding-left: 0.15rem;
+      }
+
+      .bullets ul {
+        margin: 0.08rem 0 0.12rem;
+        padding-left: 1.15rem;
+        list-style: circle;
+      }
+
+      .bullets a {
+        color: inherit;
+      }
+
+      .skills {
+        margin: 0.45rem 0 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .skills li {
+        margin: 0.2rem 0;
+      }
+
+      .skills span {
+        font-weight: 650;
+      }
+
+      @media print {
+        html,
+        body {
+          background: #fff;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+
+        .toolbar,
+        .sheet-wrap {
+          display: contents;
+        }
+
+        .toolbar {
+          display: none;
+        }
+
+        .page {
+          width: auto;
+          min-height: 0;
+          padding: 0;
+          box-shadow: none;
+        }
+
+        .contact a,
+        .bullets a {
+          text-decoration: none;
+        }
+      }
+
+      @media screen and (max-width: 8.5in) {
+        .page {
+          width: 100%;
+          min-height: 0;
+          padding: 1.25rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="toolbar">
+      <a href="/">rjwilson.dev</a>
+      <button type="button" onclick="window.print()">Save as PDF</button>
+    </div>
+    <div class="sheet-wrap">
+      <article class="page">
+        <header>
+          <h1>Ryan Wilson</h1>
+          <p class="headline">Software Engineer</p>
+          <ul class="contact">
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  d="M4 6.5h16v11H4z"
+                ></path>
+                <path
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  d="m4.5 7 7.5 6 7.5-6"></path>
+              </svg>
+              <a href="mailto:rjwilson0531@gmail.com">rjwilson0531@gmail.com</a>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linejoin="round"
+                  d="M8.5 4.5h2l1.2 3-1.7 1.1a11 11 0 0 0 5.4 5.4l1.1-1.7 3 1.2v2A1.5 1.5 0 0 1 18 17 14 14 0 0 1 7 6a1.5 1.5 0 0 1 1.5-1.5Z"
+                ></path>
+              </svg>
+              <a href="tel:+12404400815">(240) 440-0815</a>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="8"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"></circle>
+                <path
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  d="M4 12h16M12 4c2.2 2.3 3.3 5 3.3 8s-1.1 5.7-3.3 8c-2.2-2.3-3.3-5-3.3-8s1.1-5.7 3.3-8Z"
+                ></path>
+              </svg>
+              <a href="https://rjwilson.dev">rjwilson.dev</a>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  d="M12 21s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10Z"
+                ></path>
+                <circle cx="12" cy="11" r="1.7" fill="currentColor"></circle>
+              </svg>
+              Baltimore, MD
+            </li>
+          </ul>
+        </header>
+
+        <p class="summary">
+          Software engineer with a love for technology and creating awesome
+          products.
+        </p>
+
+        <section aria-labelledby="experience">
+          <h2 id="experience">Work Experience</h2>
+
+          <article class="entry">
+            <div class="row">
+              <h3>SAIC</h3>
+              <p class="when">Jul. 2024 – Present</p>
+            </div>
+            <div class="row">
+              <p class="position">Software Engineer</p>
+              <p class="where">Remote</p>
+            </div>
+            <ul class="bullets">
+              <li>
+                Led development of agentic AI tools using MCP, enabling natural
+                language control for managing geospatial Areas of Interest and
+                geofences in a C2 app.
+              </li>
+              <li>
+                Engineered and managed DevSecOps pipelines deploying
+                containerized services to Kubernetes.
+              </li>
+              <li>
+                Developed greenfield full-stack features using React, GraphQL,
+                and Node.js to meet evolving customer requirements for a
+                large-scale enterprise application with hundreds of concurrent
+                users.
+              </li>
+              <li>
+                Modernized enterprise data infrastructure by redesigning
+                GraphQL schema, optimizing PostgreSQL query performance, and
+                implementing cutting-edge React 19.2 features for cleaner and
+                more performant code.
+              </li>
+            </ul>
+          </article>
+
+          <article class="entry">
+            <div class="row">
+              <h3>SharpRank</h3>
+              <p class="when">Jul. 2021 – May. 2024</p>
+            </div>
+            <div class="row">
+              <p class="position">Full-Stack Software Developer</p>
+              <p class="where">Baltimore, MD</p>
+            </div>
+            <ul class="bullets">
+              <li>
+                Designed and architected the flagship web application (<a
+                  href="https://app.sharprank.com">app.sharprank.com</a
+                >) using React.
+                <ul>
+                  <li>
+                    Built SharpRank Tearsheets, a full drag-and-drop report
+                    editor utilizing our custom metrics and data visualization
+                    library.
+                  </li>
+                  <li>
+                    Built SharpRank Video editor, a suite of creator tools for
+                    making custom clips on-demand using Remotion, Node, Docker,
+                    and Azure Container Apps.
+                  </li>
+                </ul>
+              </li>
+              <li>
+                Led development for the SharpRank Mobile App using React Native
+                with Expo and TypeScript, managing deployments with Fastlane.
+              </li>
+              <li>
+                Delivered Azure serverless functions and RESTful APIs in both
+                Node and C# to support all SharpRank platforms.
+              </li>
+            </ul>
+          </article>
+        </section>
+
+        <section aria-labelledby="education">
+          <h2 id="education">Education</h2>
+          <article class="entry">
+            <div class="row">
+              <h3>University of Maryland, Global Campus</h3>
+              <p class="when">Dec. 2021</p>
+            </div>
+            <div class="row">
+              <p class="position">BS, Computer Science</p>
+              <p class="where">Adelphi, MD</p>
+            </div>
+            <ul class="bullets">
+              <li>
+                Cybersecurity Minor — Focus on Network Security and Penetration
+                Testing.
+              </li>
+            </ul>
+          </article>
+        </section>
+
+        <section aria-labelledby="skills">
+          <h2 id="skills">Skills</h2>
+          <ul class="skills">
+            <li>
+              <span>Backend:</span> Node.js, PostgreSQL, C#, ASP.NET, SQL Server,
+              Python, Docker, GraphQL
+            </li>
+            <li>
+              <span>Frontend:</span> JavaScript/TypeScript, React, React Native,
+              CSS (TailwindCSS, MUI), d3, Figma
+            </li>
+            <li>
+              <span>AI:</span> FastMCP, LangChain, LangGraph, ChromaDB, Mastra
+            </li>
+          </ul>
+        </section>
+      </article>
+    </div>
+  </body>
+</html>
