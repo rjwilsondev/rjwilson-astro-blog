@@ -18,7 +18,7 @@ import { formatPubDate } from "../lib/formatPubDate";
     >
       {post.data.title}
     </h1>
-    <p class="mb-5" transition:name={`post-${post.id}-author`}>
+    <p class="mb-5 text-muted" transition:name={`post-${post.id}-author`}>
       <span class="font-normal">
         {post.data.author}
       </span>
@@ -35,7 +35,7 @@ import { formatPubDate } from "../lib/formatPubDate";
         alt={post.data.imageAlt}
       />
     </div>
-    <article class="prose dark:prose-invert max-w-4xl">
+    <article class="post max-w-4xl">
       <slot />
     </article>
   </div>

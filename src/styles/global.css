@@ -1,0 +1,171 @@
+@import "tailwindcss";
+
+/* The theme toggle sets `.dark` on <html>. Without this, `dark:` follows the OS. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Typed colors so `transition-colors` can fade when `.dark` swaps the values. */
+@property --color-paper {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffffff;
+}
+
+@property --color-ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #1a1a1a;
+}
+
+@property --color-muted {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #5c5854;
+}
+
+@property --color-accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #a61c1c;
+}
+
+/* `inline` so font utilities use the variables the Font component sets. */
+@theme inline {
+  --font-sans: var(--font-geist);
+  --font-serif: var(--font-fraunces);
+  --font-mono: var(--font-geist-mono);
+}
+
+@theme {
+  --color-paper: #ffffff;
+  --color-ink: #1a1a1a;
+  --color-muted: #5c5854;
+  --color-accent: #a61c1c;
+}
+
+:root {
+  color-scheme: light;
+}
+
+/* Lift muted and accent on the dark paper. #5C5854 is about 2.7:1 on #141414. */
+.dark {
+  --color-paper: #1b1b1b;
+  --color-ink: #efece6;
+  --color-muted: #a39e98;
+  --color-accent: #c94a4a;
+  color-scheme: dark;
+}
+
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-fraunces);
+    font-optical-sizing: auto;
+  }
+
+  a {
+    color: var(--color-accent);
+  }
+
+  a:focus-visible,
+  button:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-accent) 28%, transparent);
+  }
+}
+
+::-webkit-scrollbar {
+  width: 0.75rem;
+}
+
+::-webkit-scrollbar-track {
+  background-color: var(--color-paper);
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--color-muted);
+}
+
+/* Markdown body. Scoped so the rest of the site keeps Tailwind's reset. */
+article.post :where(p, ul, ol, pre, blockquote) {
+  margin-block: 1.25em;
+}
+
+article.post :where(p:first-child) {
+  margin-top: 0;
+}
+
+article.post :where(h2, h3) {
+  margin-top: 1.6em;
+  margin-bottom: 0.5em;
+  line-height: 1.25;
+}
+
+article.post :where(h2) {
+  font-size: 1.5rem;
+}
+
+article.post :where(h3) {
+  font-size: 1.25rem;
+}
+
+article.post :where(ul) {
+  list-style: disc;
+  padding-left: 1.25em;
+}
+
+article.post :where(ol) {
+  list-style: decimal;
+  padding-left: 1.25em;
+}
+
+article.post :where(li) {
+  margin-top: 0.4em;
+}
+
+article.post :where(li > p) {
+  margin-block: 0;
+}
+
+article.post :where(a) {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+article.post :where(code) {
+  font-family: var(--font-geist-mono);
+  font-size: 0.9em;
+}
+
+article.post :where(:not(pre) > code) {
+  padding: 0.1em 0.3em;
+  border-radius: 0.2em;
+  background: color-mix(in oklab, currentColor 8%, transparent);
+}
+
+article.post :where(pre) {
+  overflow-x: auto;
+  padding: 1rem;
+  border-radius: 0.375rem;
+  background: color-mix(in oklab, currentColor 6%, transparent);
+}
+
+article.post :where(pre code) {
+  font-size: 0.875rem;
+}
+
+article.post :where(blockquote) {
+  padding-left: 1rem;
+  border-left: 2px solid var(--color-muted);
+}
+
+article.post :where(img) {
+  margin-block: 1.25em;
+}

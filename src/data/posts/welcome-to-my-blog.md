@@ -25,15 +25,17 @@ I will finish the Astro tutorial, and then keep adding more posts. Watch this sp
 
 ```html
 <article class="border w-96">
-  <img class="w-80 mx-auto h-auto mb-2 m-1" src={post.frontmatter.image?.url} />
-  <a class="text-lg font-normal" href={post.url} >{post.frontmatter.title}</a>
+  <img
+    class="w-80 mx-auto h-auto mb-2 m-1"
+    src="{post.frontmatter.image?.url}"
+  />
+  <a class="text-lg font-normal" href="{post.url}">{post.frontmatter.title}</a>
   <div class="text-slate-300">{post.frontmatter.description}</div>
   <div class="text-slate-300">
     {new Date(post.frontmatter.pubDate).toDateString()}
   </div>
 </article>
 ```
-
 
 If you have headers in the markdown files, you can directly link them in the file.
 

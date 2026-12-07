@@ -1,8 +1,6 @@
 ---
-import "@fontsource-variable/roboto-slab";
-//Roboto Flex
-import "@fontsource-variable/roboto-flex"; // Defaults to wght axis
-import "@fontsource-variable/roboto-flex/wght.css"; // Specify axis
+import "../styles/global.css";
+import { Font } from "astro:assets";
 
 import Navigation from "../components/Navigation.astro";
 // import Footer from "../components/Footer.astro";
@@ -33,10 +31,17 @@ const imageUrl = new URL(imagePath, Astro.site);
 <html lang="en" class="overflow-y-scroll">
   <head>
     <meta charset="utf-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <meta name="viewport" content="width=device-width" />
     <meta name="generator" content={Astro.generator} />
     <title>{pageTitle}</title>
+    <Font cssVariable="--font-geist" preload />
+    <Font cssVariable="--font-fraunces" preload />
+    <Font cssVariable="--font-geist-mono" />
     <link rel="canonical" href={canonical} />
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
@@ -49,29 +54,6 @@ const imageUrl = new URL(imagePath, Astro.site);
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={imageUrl} />
-    <style>
-      ::-webkit-scrollbar {
-        width: 0.75rem;
-      }
-
-      ::-webkit-scrollbar-track {
-        background-color: #f9fbf7;
-      }
-
-      :is(.dark)::-webkit-scrollbar-track {
-        background-color: #000;
-      }
-
-      ::-webkit-scrollbar-thumb {
-        --tw-bg-opacity: 1;
-        background-color: #EEE;
-      }
-
-      ::-webkit-scrollbar-thumb:hover {
-        --tw-bg-opacity: 1;
-        background-color: #DDD;
-      }
-    </style>
     <script is:inline>
       (() => {
         const storageKey = "theme";
@@ -106,7 +88,7 @@ const imageUrl = new URL(imagePath, Astro.site);
     <ClientRouter  fallback="none" />
   </head>
   <body
-    class="dark:bg-[#0c1f10] dark:text-neutral-50 bg-[#fefef4] text-green-950 transition-colors duration-500"
+    class="bg-paper text-ink transition-colors duration-500"
   >
     <Navigation />
     <main class="mx-auto md:max-w-4xl" id="main">
