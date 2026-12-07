@@ -38,7 +38,6 @@ const imageUrl = new URL(imagePath, Astro.site);
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="viewport" content="width=device-width" />
-    <meta name="generator" content={Astro.generator} />
     <title>{pageTitle}</title>
     <Font cssVariable="--font-geist" preload />
     <Font cssVariable="--font-fraunces" preload />
@@ -95,7 +94,7 @@ const imageUrl = new URL(imagePath, Astro.site);
     <ClientRouter  fallback="none" />
   </head>
   <body
-    class="bg-paper text-ink transition-colors duration-500"
+    class="bg-paper text-ink transition-colors duration-500 motion-reduce:transition-none"
   >
     <a
       href="#main"
