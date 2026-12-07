@@ -1,6 +1,6 @@
 ---
 import { Image } from "astro:assets";
-import { formatPubDate } from "../lib/formatPubDate";
+import { formatPubDate, pubDateTime } from "../lib/formatPubDate";
 
 const { post } = Astro.props;
 ---
@@ -16,9 +16,9 @@ const { post } = Astro.props;
     <span class="font-normal">
       {post.data.author}
     </span>
-    <span>
+    <time datetime={pubDateTime(post.data.pubDate)}>
       {formatPubDate(post.data.pubDate)}
-    </span>
+    </time>
     {
       post.data.draft && (
         <span class="ml-2 text-sm uppercase tracking-wide">Draft</span>

@@ -2,11 +2,24 @@
 const { post } = Astro.props;
 import { Image } from "astro:assets";
 import BaseLayout from "./BaseLayout.astro";
-import { formatPubDate } from "../lib/formatPubDate";
+import { formatPubDate, pubDateTime } from "../lib/formatPubDate";
 import { addHeadingAnchors } from "../lib/headingAnchors";
 import ShareLinks from "../components/ShareLinks.astro";
 
 const articleHtml = addHeadingAnchors(await Astro.slots.render("default"));
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const jsonLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: post.data.title,
+  description: post.data.description,
+  datePublished: post.data.pubDate.toISOString(),
+  url: canonical,
+  author: {
+    "@type": "Person",
+    name: post.data.author,
+  },
+}).replaceAll("<", "\\u003c");
 ---
 
 <BaseLayout
@@ -15,6 +28,7 @@ const articleHtml = addHeadingAnchors(await Astro.slots.render("default"));
   image={post.data.cover}
   ogType="article"
 >
+  <script is:inline type="application/ld+json" set:html={jsonLd} />
   <div class="mx-auto px-3 lg:max-w-3xl lg:px-0">
     <h1
       class="text-4xl font-bold mb-2"
@@ -26,9 +40,9 @@ const articleHtml = addHeadingAnchors(await Astro.slots.render("default"));
       <span class="font-normal">
         {post.data.author}
       </span>
-      <span class="">
+      <time datetime={pubDateTime(post.data.pubDate)}>
         {formatPubDate(post.data.pubDate)}
-      </span>
+      </time>
       {
         post.data.draft && (
           <span class="ml-2 text-sm uppercase tracking-wide">Draft</span>
