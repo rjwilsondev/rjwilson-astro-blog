@@ -1,9 +1,6 @@
 ---
 import "../styles/global.css";
-import "@fontsource-variable/roboto-slab";
-//Roboto Flex
-import "@fontsource-variable/roboto-flex"; // Defaults to wght axis
-import "@fontsource-variable/roboto-flex/wght.css"; // Specify axis
+import { Font } from "astro:assets";
 
 import Navigation from "../components/Navigation.astro";
 // import Footer from "../components/Footer.astro";
@@ -38,6 +35,9 @@ const imageUrl = new URL(imagePath, Astro.site);
     <meta name="viewport" content="width=device-width" />
     <meta name="generator" content={Astro.generator} />
     <title>{pageTitle}</title>
+    <Font cssVariable="--font-geist" preload />
+    <Font cssVariable="--font-fraunces" preload />
+    <Font cssVariable="--font-geist-mono" />
     <link rel="canonical" href={canonical} />
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
