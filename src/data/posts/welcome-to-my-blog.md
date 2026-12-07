@@ -5,6 +5,7 @@ pubDate: 2023-12-01
 description: "This is the first post of my new Astro blog."
 author: "R.J Wilson"
 cover: "../../img/swans.jpg"
+imageAlt: "A white swan swimming with three cygnets"
 tags: ["astro", "blogging", "learning in public"]
 ---
 
