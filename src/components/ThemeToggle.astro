@@ -1,14 +1,5 @@
 ---
 const { className } = Astro.props;
-
-// TODO(astro): On the Astro 6 + Tailwind 4 migration, fold this script into
-// BaseLayout's inline theme script (one applyTheme, a document click listener
-// for #themeToggle, aria-pressed set on astro:page-load) and leave this file
-// as the button and icons. Tailwind 4 drops `darkMode: "class"`; add
-// `@custom-variant dark (&:where(.dark, .dark *));` or these `dark:` icons
-// follow prefers-color-scheme instead of the toggle. In that same pass, drop
-// the leftover `classList.remove("light")` in BaseLayout, and confirm
-// `astro:page-load` still fires on the first load before removing `dataset.bound`.
 ---
 
 <button
