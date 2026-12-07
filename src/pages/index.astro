@@ -1,41 +1,44 @@
 ---
 import { Image } from "astro:assets";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import meImage from "../img/me.png"
+import meImage from "../img/me.png";
 ---
 
 <BaseLayout
   pageTitle="Ryan Wilson - Software developer"
-  description="Ryan Wilson is a software developer. This site collects writing, projects, and a resume."
+  description="Software developer. Writing, projects, and a resume."
 >
-  <div class="max-w-2xl mr-auto space-y-5 px-3 lg:px-0 text-lg ">
-    <h2 class="mb-2 text-3xl font-medium">Ryan Wilson</h2>
-    <Image src={meImage} class="h-36 w-36 object-cover rounded-md" alt="" />
-    <p>Hi! I'm Ryan. I'm a software developer and lifelong learner!</p>
-    <p>
-      This site is where I'll be showcasing some of my future projects. Check out my blog series about web technology, where I write about things
-      like React, ASP.NET, data visualization, and more. Stay tuned!
+  <section
+    class="grid grid-cols-1 gap-y-5 px-3 lg:px-0 md:grid-cols-[minmax(0,32rem)_auto] md:justify-between"
+  >
+    <h1 class="text-4xl font-medium">Ryan Wilson</h1>
+    <p class="text-lg">Software developer. Writing, projects, and a resume.</p>
+    <Image
+      src={meImage}
+      class="h-36 w-36 rounded-md object-cover md:col-start-2 md:row-span-3 md:row-start-1"
+      alt="Portrait of Ryan Wilson"
+      loading="eager"
+      fetchpriority="high"
+    />
+    <p class="flex flex-wrap items-center gap-x-3 text-lg">
+      <a
+        href="https://www.linkedin.com/in/rjwilsondev/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="underline-offset-4 hover:underline">LinkedIn</a
+      >
+      <span class="text-muted" aria-hidden="true">·</span>
+      <a
+        href="https://github.com/rjwilsondev"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="underline-offset-4 hover:underline">GitHub</a
+      >
+      <span class="text-muted" aria-hidden="true">·</span>
+      <a
+        href="mailto:ryan@rjwilson.dev"
+        class="underline-offset-4 hover:underline">Email</a
+      >
     </p>
-  </div>
-  <div class="mt-24 text-lg ">
-    <h3>Socials:</h3>
-    <ul class="list-disc" >
-      <li>
-        <a
-          href="https://www.linkedin.com/in/rjwilsondev/"
-          target="_blank"
-          class="hover:underline font-medium px-1 inline-block underline-offset-4"
-          >LinkedIn</a
-        >
-      </li>
-      <li>
-        <a
-          href="https://github.com/rjwilsondev"
-          target="_blank"
-          class="hover:underline font-medium px-1 inline-block underline-offset-4"
-          >Github</a
-        >
-      </li>
-    </ul>
-  </div>
+  </section>
 </BaseLayout>

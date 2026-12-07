@@ -5,14 +5,14 @@ import { formatPubDate } from "../lib/formatPubDate";
 const { post } = Astro.props;
 ---
 
-<article class="border-2 p-4">
+<article class="border border-muted p-4">
   <a
     class="text-lg font-normal"
     href={`/blog/${post.id}`}
     transition:name={`post-${post.id}-title`}
     >{post.data.title}</a
   >
-  <p class="mb-5">
+  <p class="mb-5 text-muted">
     <span class="font-normal">
       {post.data.author}
     </span>
@@ -27,5 +27,5 @@ const { post } = Astro.props;
     alt={post.data.imageAlt}
     src={post.data.cover}
   />
-  <div class="dark:text-slate-300">{post.data.description}</div>
+  <div class="text-muted">{post.data.description}</div>
 </article>

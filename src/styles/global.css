@@ -3,11 +3,56 @@
 /* The theme toggle sets `.dark` on <html>. Without this, `dark:` follows the OS. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* `inline` so utilities use the variables the Font component sets. */
+/* Typed colors so `transition-colors` can fade when `.dark` swaps the values. */
+@property --color-paper {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffffff;
+}
+
+@property --color-ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #1a1a1a;
+}
+
+@property --color-muted {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #5c5854;
+}
+
+@property --color-accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #a61c1c;
+}
+
+/* `inline` so font utilities use the variables the Font component sets. */
 @theme inline {
   --font-sans: var(--font-geist);
   --font-serif: var(--font-fraunces);
   --font-mono: var(--font-geist-mono);
+}
+
+@theme {
+  --color-paper: #ffffff;
+  --color-ink: #1a1a1a;
+  --color-muted: #5c5854;
+  --color-accent: #a61c1c;
+}
+
+:root {
+  color-scheme: light;
+}
+
+/* Lift muted and accent on the dark paper. #5C5854 is about 2.7:1 on #141414. */
+.dark {
+  --color-paper: #1b1b1b;
+  --color-ink: #efece6;
+  --color-muted: #a39e98;
+  --color-accent: #c94a4a;
+  color-scheme: dark;
 }
 
 @layer base {
@@ -20,6 +65,32 @@
     font-family: var(--font-fraunces);
     font-optical-sizing: auto;
   }
+
+  a {
+    color: var(--color-accent);
+  }
+
+  a:focus-visible,
+  button:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-accent) 28%, transparent);
+  }
+}
+
+::-webkit-scrollbar {
+  width: 0.75rem;
+}
+
+::-webkit-scrollbar-track {
+  background-color: var(--color-paper);
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--color-muted);
 }
 
 /* Markdown body. Scoped so the rest of the site keeps Tailwind's reset. */
@@ -92,7 +163,7 @@ article.post :where(pre code) {
 
 article.post :where(blockquote) {
   padding-left: 1rem;
-  border-left: 2px solid color-mix(in oklab, currentColor 35%, transparent);
+  border-left: 2px solid var(--color-muted);
 }
 
 article.post :where(img) {
