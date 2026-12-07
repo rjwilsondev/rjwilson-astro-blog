@@ -1,6 +1,7 @@
 import { defineConfig, fontProviders } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
+import expressiveCode from "astro-expressive-code";
 
 const variableLatin = {
   weights: ["100 900"],
@@ -12,6 +13,17 @@ const variableLatin = {
 export default defineConfig({
   site: "https://rjwilson.dev",
   integrations: [
+    expressiveCode({
+      // Light is the base theme. `.dark` on <html> selects the dark theme.
+      // The media query would ignore a manual light choice, so it stays off.
+      themes: ["github-light", "github-dark"],
+      useDarkModeMediaQuery: false,
+      themeCssSelector: (theme) => (theme.type === "dark" ? ".dark" : false),
+      styleOverrides: {
+        borderRadius: "0.375rem",
+        codeFontFamily: "var(--font-geist-mono), ui-monospace, monospace",
+      },
+    }),
     sitemap({
       filter: (page) => !page.includes("/404"),
     }),
