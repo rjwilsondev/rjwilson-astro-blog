@@ -6,7 +6,7 @@ const allPosts = await getCollection("blog");
 const pageTitle = "My Astro Learning Blog";
 ---
 
-<BaseLayout pageTitle={pageTitle}>
+<BaseLayout pageTitle={pageTitle} description="Posts by Ryan Wilson.">
   <div>
     <h2 class="text-xl font-normal font-serif text-center" >Recent Posts</h2>
     <ul class="space-y-3 mx-auto">

@@ -5,7 +5,12 @@ import BaseLayout from "./BaseLayout.astro";
 import { formatPubDate } from "../lib/formatPubDate";
 ---
 
-<BaseLayout pageTitle={post.data.title}>
+<BaseLayout
+  pageTitle={post.data.title}
+  description={post.data.description}
+  image={post.data.cover}
+  ogType="article"
+>
   <div class="lg:max-w-3xl mx-auto">
     <h1
       class="text-4xl font-bold mb-2"
