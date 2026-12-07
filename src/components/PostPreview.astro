@@ -6,7 +6,12 @@ const { post } = Astro.props;
 ---
 
 <article class="border-2 p-4">
-  <a class="text-lg font-normal" href={`/blog/${post.id}`}>{post.data.title}</a>
+  <a
+    class="text-lg font-normal"
+    href={`/blog/${post.id}`}
+    transition:name={`post-${post.id}-title`}
+    >{post.data.title}</a
+  >
   <p class="mb-5">
     <span class="font-normal">
       {post.data.author}
@@ -16,7 +21,7 @@ const { post } = Astro.props;
     </span>
   </p>
   <Image
-    transition:name={`hero ${post.data.title} img`}
+    transition:name={`post-${post.id}-img`}
     transition:animate={"initial"}
     class="w-auto mx-auto h-72"
     alt={post.data.imageAlt}

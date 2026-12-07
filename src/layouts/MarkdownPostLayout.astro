@@ -9,11 +9,11 @@ import { formatPubDate } from "../lib/formatPubDate";
   <div class="lg:max-w-3xl mx-auto">
     <h1
       class="text-4xl font-bold mb-2"
-      transition:name={`hero ${post.data.title} title`}
+      transition:name={`post-${post.id}-title`}
     >
       {post.data.title}
     </h1>
-    <p class="mb-5" transition:name={`hero ${post.data.title} author`}>
+    <p class="mb-5" transition:name={`post-${post.id}-author`}>
       <span class="font-normal">
         {post.data.author}
       </span>
@@ -23,7 +23,7 @@ import { formatPubDate } from "../lib/formatPubDate";
     </p>
     <div class="w-full h-[400px] lg:h-[600px] mb-3">
       <Image
-        transition:name={`hero ${post.data.title} img`}
+        transition:name={`post-${post.id}-img`}
         transition:animate={"initial"}
         src={post.data.cover}
         class="h-full w-full object-contain"
