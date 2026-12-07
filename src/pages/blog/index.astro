@@ -1,22 +1,23 @@
 ---
 import PostPreview from "../../components/PostPreview.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { getCollection } from "astro:content";
-const allPosts = await getCollection("blog");
+import { getBlogPosts } from "../../lib/posts";
+
+const allPosts = await getBlogPosts();
 const pageTitle = "My Astro Learning Blog";
 ---
 
 <BaseLayout pageTitle={pageTitle} description="Posts by Ryan Wilson.">
-  <div>
-    <h2 class="text-xl font-normal text-center">Recent Posts</h2>
-    <ul class="space-y-3 mx-auto">
+  <section class="space-y-5 px-3 lg:px-0">
+    <h1 class="text-3xl font-medium">Recent Posts</h1>
+    <ul class="mx-auto max-w-xl space-y-3">
       {
         allPosts.map((post) => (
-          <li class="mx-auto w-[300px] md:w-[550px] ">
+          <li>
             <PostPreview post={post} />
           </li>
         ))
       }
     </ul>
-  </div>
+  </section>
 </BaseLayout>
