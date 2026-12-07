@@ -55,6 +55,16 @@
   color-scheme: dark;
 }
 
+/* ClientRouter still starts a view transition. Zero it when motion is reduced. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
+
 @layer base {
   h1,
   h2,

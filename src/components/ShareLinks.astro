@@ -1,0 +1,57 @@
+---
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+const shareUrl = new URL(Astro.url.pathname, Astro.site).href;
+
+const xHref = new URL("https://x.com/intent/post");
+xHref.searchParams.set("text", title);
+xHref.searchParams.set("url", shareUrl);
+
+const linkedInHref = new URL(
+  "https://www.linkedin.com/sharing/share-offsite/",
+);
+linkedInHref.searchParams.set("url", shareUrl);
+---
+
+<div class="mb-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+  <span class="text-muted">Share</span>
+  <a href={xHref} target="_blank" rel="noopener noreferrer">X</a>
+  <a href={linkedInHref} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+  <button
+    type="button"
+    class="cursor-pointer text-accent underline-offset-4 hover:underline"
+    data-copy-url={shareUrl}
+  >
+    Copy link
+  </button>
+</div>
+
+<script>
+  const copyLabel = "Copy link";
+
+  document.addEventListener("astro:page-load", () => {
+    const button = document.querySelector("[data-copy-url]");
+    if (!(button instanceof HTMLButtonElement)) return;
+    if (button.dataset.bound === "true") return;
+    button.dataset.bound = "true";
+
+    button.addEventListener("click", async () => {
+      const url = button.dataset.copyUrl;
+      if (!url) return;
+
+      try {
+        await navigator.clipboard.writeText(url);
+        button.textContent = "Copied";
+      } catch {
+        button.textContent = "Copy failed";
+      }
+
+      window.setTimeout(() => {
+        if (button.isConnected) button.textContent = copyLabel;
+      }, 2000);
+    });
+  });
+</script>

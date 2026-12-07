@@ -4,6 +4,7 @@ import { Image } from "astro:assets";
 import BaseLayout from "./BaseLayout.astro";
 import { formatPubDate } from "../lib/formatPubDate";
 import { addHeadingAnchors } from "../lib/headingAnchors";
+import ShareLinks from "../components/ShareLinks.astro";
 
 const articleHtml = addHeadingAnchors(await Astro.slots.render("default"));
 ---
@@ -43,6 +44,7 @@ const articleHtml = addHeadingAnchors(await Astro.slots.render("default"));
         </ul>
       )
     }
+    <ShareLinks title={post.data.title} />
     {
       post.data.cover && (
         <div class="mb-3 h-[400px] w-full lg:h-[600px]">
