@@ -8,7 +8,11 @@
     "build": "astro check && astro build",
     "preview": "astro preview",
     "astro": "astro",
+    "format:check": "prettier --check .",
     "deploy": "npm run build && npx wrangler pages deploy dist"
+  },
+  "engines": {
+    "node": ">=22.22.1"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.4",

@@ -8,7 +8,9 @@ export async function GET(context: { site: URL | undefined }) {
   );
 
   if (!context.site) {
-    throw new Error("Set site in astro.config.mjs before building the RSS feed.");
+    throw new Error(
+      "Set site in astro.config.mjs before building the RSS feed.",
+    );
   }
 
   return rss({
