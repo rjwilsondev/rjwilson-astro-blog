@@ -23,7 +23,7 @@ Welcome to my _new blog_ about learning Astro! Here, I will share my learning jo
 
 I will finish the Astro tutorial, and then keep adding more posts. Watch this space for more to come.
 
-```html
+```html title="PostPreview.html"
 <article class="border w-96">
   <img
     class="w-80 mx-auto h-auto mb-2 m-1"
@@ -36,6 +36,22 @@ I will finish the Astro tutorial, and then keep adding more posts. Watch this sp
   </div>
 </article>
 ```
+
+```js title="line-markers.js" del={2} ins={3-4} {6}
+function demo() {
+  console.log("this line is marked as deleted");
+  // This line and the next one are marked as inserted
+  console.log("this is the second inserted line");
+
+  return "this line uses the neutral marker";
+}
+```
+
+```bash
+npm run dev
+```
+
+### Markdown headers
 
 If you have headers in the markdown files, you can directly link them in the file.
 
