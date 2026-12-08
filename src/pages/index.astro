@@ -1,5 +1,6 @@
 ---
 import { Image } from "astro:assets";
+import TextLink from "../components/TextLink.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import meImage from "../img/me.png";
 ---
@@ -21,24 +22,14 @@ import meImage from "../img/me.png";
       fetchpriority="high"
     />
     <p class="flex flex-wrap items-center gap-x-3 text-lg">
-      <a
+      <TextLink
         href="https://www.linkedin.com/in/rjwilsondev/"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="underline-offset-4 hover:underline">LinkedIn</a
+        external>LinkedIn</TextLink
       >
       <span class="text-muted" aria-hidden="true">·</span>
-      <a
-        href="https://github.com/rjwilsondev"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="underline-offset-4 hover:underline">GitHub</a
-      >
+      <TextLink href="https://github.com/rjwilsondev" external>GitHub</TextLink>
       <span class="text-muted" aria-hidden="true">·</span>
-      <a
-        href="mailto:ryan@rjwilson.dev"
-        class="underline-offset-4 hover:underline">Email</a
-      >
+      <TextLink href="mailto:ryan@rjwilson.dev">Email</TextLink>
     </p>
   </section>
 </BaseLayout>

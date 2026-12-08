@@ -1,0 +1,28 @@
+---
+import ReadingTime from "./ReadingTime.astro";
+import { formatPubDate, pubDateTime } from "../lib/formatPubDate";
+
+interface Props {
+  author: string;
+  pubDate: Date;
+  draft?: boolean;
+  source?: string;
+  minutes?: number;
+  words?: number;
+}
+
+const { author, pubDate, draft = false, source, minutes, words } = Astro.props;
+
+const reading = {
+  ...(source !== undefined ? { source } : {}),
+  ...(minutes !== undefined ? { minutes } : {}),
+  ...(words !== undefined ? { words } : {}),
+};
+---
+
+<span class="font-normal">{author}</span>
+<time datetime={pubDateTime(pubDate)}>{formatPubDate(pubDate)}</time>
+<ReadingTime {...reading} separator />
+{
+  draft && <span class="ml-2 text-sm uppercase tracking-wide">Draft</span>
+}

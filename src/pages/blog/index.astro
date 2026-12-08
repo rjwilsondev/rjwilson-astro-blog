@@ -1,4 +1,5 @@
 ---
+import PageSection from "../../components/PageSection.astro";
 import PostPreview from "../../components/PostPreview.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { getBlogPosts } from "../../lib/posts";
@@ -8,8 +9,7 @@ const pageTitle = "My Astro Learning Blog";
 ---
 
 <BaseLayout pageTitle={pageTitle} description="Posts by Ryan Wilson.">
-  <section class="space-y-5 px-3 lg:px-0">
-    <h1 class="text-3xl font-medium">Recent Posts</h1>
+  <PageSection title="Recent Posts">
     <ul class="mx-auto max-w-xl space-y-3">
       {
         allPosts.map((post) => (
@@ -19,5 +19,5 @@ const pageTitle = "My Astro Learning Blog";
         ))
       }
     </ul>
-  </section>
+  </PageSection>
 </BaseLayout>

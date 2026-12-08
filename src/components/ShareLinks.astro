@@ -1,4 +1,6 @@
 ---
+import TextLink from "./TextLink.astro";
+
 interface Props {
   title: string;
 }
@@ -18,8 +20,8 @@ linkedInHref.searchParams.set("url", shareUrl);
 
 <div class="mb-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
   <span class="text-muted">Share</span>
-  <a href={xHref} target="_blank" rel="noopener noreferrer">X</a>
-  <a href={linkedInHref} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+  <TextLink href={xHref} external>X</TextLink>
+  <TextLink href={linkedInHref} external>LinkedIn</TextLink>
   <button
     type="button"
     class="cursor-pointer text-accent underline-offset-4 hover:underline"

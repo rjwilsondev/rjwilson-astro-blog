@@ -1,11 +1,10 @@
 ---
 const { post } = Astro.props;
-import { Image } from "astro:assets";
 import BaseLayout from "./BaseLayout.astro";
-import ReadingTime from "../components/ReadingTime.astro";
+import PostByline from "../components/PostByline.astro";
+import PostCover from "../components/PostCover.astro";
 import ScrollProgress from "../components/ScrollProgress.astro";
 import ShareLinks from "../components/ShareLinks.astro";
-import { formatPubDate, pubDateTime } from "../lib/formatPubDate";
 import { addHeadingAnchors } from "../lib/headingAnchors";
 import { readingTime } from "../lib/readingTime";
 
@@ -43,24 +42,14 @@ const jsonLd = JSON.stringify({
     >
       {post.data.title}
     </h1>
-    <p class="mb-5 text-muted" transition:name={`post-${post.id}-author`}>
-      <span class="font-normal">
-        {post.data.author}
-      </span>
-      <time datetime={pubDateTime(post.data.pubDate)}>
-        {formatPubDate(post.data.pubDate)}
-      </time>
-      <ReadingTime
-        minutes={estimate.minutes}
-        words={estimate.words}
-        separator
-      />
-      {
-        post.data.draft && (
-          <span class="ml-2 text-sm uppercase tracking-wide">Draft</span>
-        )
-      }
-    </p>
+    <PostByline
+      author={post.data.author}
+      pubDate={post.data.pubDate}
+      draft={post.data.draft}
+      minutes={estimate.minutes}
+      words={estimate.words}
+      transitionName={`post-${post.id}-author`}
+    />
     {
       post.data.tags.length > 0 && (
         <ul class="mb-5 flex flex-wrap gap-2">
@@ -76,12 +65,11 @@ const jsonLd = JSON.stringify({
     {
       post.data.cover && (
         <div class="mb-3 h-[400px] w-full lg:h-[600px]">
-          <Image
-            transition:name={`post-${post.id}-img`}
-            transition:animate={"initial"}
+          <PostCover
             src={post.data.cover}
-            class="h-full w-full object-contain"
             alt={post.data.imageAlt ?? ""}
+            transitionName={`post-${post.id}-img`}
+            class="h-full w-full object-contain"
           />
         </div>
       )

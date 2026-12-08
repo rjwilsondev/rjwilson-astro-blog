@@ -1,7 +1,6 @@
 ---
-import { Image } from "astro:assets";
-import ReadingTime from "./ReadingTime.astro";
-import { formatPubDate, pubDateTime } from "../lib/formatPubDate";
+import PostByline from "./PostByline.astro";
+import PostCover from "./PostCover.astro";
 
 const { post } = Astro.props;
 ---
@@ -13,28 +12,19 @@ const { post } = Astro.props;
     transition:name={`post-${post.id}-title`}
     >{post.data.title}</a
   >
-  <p class="mb-5 text-muted">
-    <span class="font-normal">
-      {post.data.author}
-    </span>
-    <time datetime={pubDateTime(post.data.pubDate)}>
-      {formatPubDate(post.data.pubDate)}
-    </time>
-    <ReadingTime source={post.body ?? ""} separator />
-    {
-      post.data.draft && (
-        <span class="ml-2 text-sm uppercase tracking-wide">Draft</span>
-      )
-    }
-  </p>
+  <PostByline
+    author={post.data.author}
+    pubDate={post.data.pubDate}
+    draft={post.data.draft}
+    source={post.body ?? ""}
+  />
   {
     post.data.cover && (
-      <Image
-        transition:name={`post-${post.id}-img`}
-        transition:animate={"initial"}
-        class="mx-auto h-72 w-auto"
-        alt={post.data.imageAlt ?? ""}
+      <PostCover
         src={post.data.cover}
+        alt={post.data.imageAlt ?? ""}
+        transitionName={`post-${post.id}-img`}
+        class="mx-auto h-72 w-auto"
       />
     )
   }

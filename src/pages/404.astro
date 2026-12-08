@@ -1,4 +1,6 @@
 ---
+import PageSection from "../components/PageSection.astro";
+import TextLink from "../components/TextLink.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
@@ -7,13 +9,10 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   description="This page could not be found."
   noindex={true}
 >
-  <section class="max-w-2xl mr-auto space-y-5 px-3 lg:px-0 text-lg">
-    <h1 class="text-3xl font-medium">Page not found</h1>
+  <PageSection title="Page not found" class="max-w-2xl mr-auto text-lg">
     <p>That URL does not go anywhere.</p>
     <p>
-      <a class="font-medium underline-offset-4 hover:underline" href="/"
-        >Back home</a
-      >
+      <TextLink class="font-medium" href="/">Back home</TextLink>
     </p>
-  </section>
+  </PageSection>
 </BaseLayout>

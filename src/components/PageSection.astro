@@ -1,0 +1,13 @@
+---
+interface Props {
+  title: string;
+  class?: string;
+}
+
+const { title, class: className } = Astro.props;
+---
+
+<section class:list={["space-y-5 px-3 lg:px-0", className]}>
+  <h1 class="text-3xl font-medium">{title}</h1>
+  <slot />
+</section>

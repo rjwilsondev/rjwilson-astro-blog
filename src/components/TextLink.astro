@@ -1,0 +1,18 @@
+---
+interface Props {
+  href: string | URL;
+  /** Opens in a new tab with noopener noreferrer. */
+  external?: boolean;
+  class?: string;
+}
+
+const { href, external = false, class: className } = Astro.props;
+---
+
+<a
+  href={href}
+  class:list={["underline-offset-4 hover:underline", className]}
+  {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+>
+  <slot />
+</a>
