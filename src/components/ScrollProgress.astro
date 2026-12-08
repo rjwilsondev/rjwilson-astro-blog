@@ -1,0 +1,139 @@
+---
+interface Props {
+  /** CSS selector for the element progress is measured against. */
+  target: string;
+  /** Accessible name for the progressbar. */
+  label?: string;
+  class?: string;
+}
+
+const { target, label = "Scroll progress", class: className } = Astro.props;
+---
+
+<div
+  class:list={["scroll-progress", className]}
+  data-scroll-progress
+  data-scroll-target={target}
+  hidden
+  role="progressbar"
+  aria-label={label}
+  aria-valuemin="0"
+  aria-valuemax="100"
+  aria-valuenow="0"
+  transition:animate="none"
+>
+  <div class="scroll-progress__bar"></div>
+</div>
+
+<script>
+  import { scrollProgress } from "../lib/scrollProgress";
+
+  let frame = 0;
+  let listening = false;
+  let observer: ResizeObserver | undefined;
+
+  function schedule() {
+    if (frame) return;
+    frame = requestAnimationFrame(update);
+  }
+
+  function update() {
+    frame = 0;
+    for (const root of document.querySelectorAll<HTMLElement>(
+      "[data-scroll-progress]",
+    )) {
+      paint(root);
+    }
+  }
+
+  function paint(root: HTMLElement) {
+    const selector = root.dataset.scrollTarget;
+    const target = selector ? document.querySelector(selector) : null;
+    if (!(target instanceof HTMLElement)) {
+      root.hidden = true;
+      return;
+    }
+
+    const rect = target.getBoundingClientRect();
+    const progress = scrollProgress(window.scrollY, {
+      top: rect.top + window.scrollY,
+      height: rect.height,
+      viewport: window.innerHeight,
+    });
+
+    if (progress.value === null) {
+      root.hidden = true;
+      root.style.setProperty("--scroll-progress", "0");
+      root.setAttribute("aria-valuenow", "0");
+      return;
+    }
+
+    root.hidden = false;
+    root.style.setProperty("--scroll-progress", progress.value.toFixed(4));
+    root.setAttribute("aria-valuenow", String(progress.percent));
+  }
+
+  function watch() {
+    observer?.disconnect();
+    if (typeof ResizeObserver === "undefined") return;
+
+    observer ??= new ResizeObserver(() => schedule());
+    for (const root of document.querySelectorAll<HTMLElement>(
+      "[data-scroll-progress]",
+    )) {
+      const selector = root.dataset.scrollTarget;
+      const target = selector ? document.querySelector(selector) : null;
+      if (target) observer.observe(target);
+    }
+  }
+
+  function mount() {
+    if (!listening) {
+      listening = true;
+      window.addEventListener("scroll", schedule, { passive: true });
+      window.addEventListener("resize", schedule);
+    }
+    watch();
+    update();
+    requestAnimationFrame(update);
+  }
+
+  document.addEventListener("astro:page-load", mount);
+  mount();
+</script>
+
+<style>
+  .scroll-progress {
+    position: fixed;
+    z-index: 40;
+    inset-inline: 0;
+    top: env(safe-area-inset-top, 0px);
+    height: var(--scroll-progress-size, 3px);
+    pointer-events: none;
+  }
+
+  .scroll-progress__bar {
+    height: 100%;
+    width: 100%;
+    background: var(--scroll-progress-color, var(--color-accent));
+    transform: scaleX(var(--scroll-progress, 0));
+    transform-origin: left center;
+    transition: transform var(--scroll-progress-duration, 0ms) linear;
+  }
+
+  :global(html[dir="rtl"]) .scroll-progress__bar {
+    transform-origin: right center;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scroll-progress__bar {
+      transition: none;
+    }
+  }
+
+  @media print {
+    .scroll-progress {
+      display: none;
+    }
+  }
+</style>

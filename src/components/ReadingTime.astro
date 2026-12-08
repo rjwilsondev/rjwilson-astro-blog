@@ -1,0 +1,51 @@
+---
+import {
+  formatReadingTime,
+  readingTime,
+  type ReadingTime,
+} from "../lib/readingTime";
+
+interface Props {
+  /** Markdown or HTML. Ignored when `minutes` is set. */
+  source?: string;
+  /** Precomputed minutes, so a byline can match schema output exactly. */
+  minutes?: number;
+  words?: number;
+  wordsPerMinute?: number;
+  /** Middot before the label, for a byline that already has a date. */
+  separator?: boolean;
+}
+
+const {
+  source = "",
+  minutes,
+  words,
+  wordsPerMinute,
+  separator = false,
+} = Astro.props;
+
+const estimate: ReadingTime | undefined =
+  minutes === undefined
+    ? readingTime(
+        source,
+        wordsPerMinute === undefined ? {} : { wordsPerMinute },
+      )
+    : undefined;
+
+const shown = estimate?.minutes ?? Math.round(minutes ?? 0);
+const wordCount = estimate?.words ?? words;
+const label = estimate?.label ?? formatReadingTime(shown);
+---
+
+{
+  shown > 0 && (
+    <span
+      class="reading-time"
+      data-reading-minutes={shown}
+      data-reading-words={wordCount}
+    >
+      {separator && <span aria-hidden="true"> · </span>}
+      {label}
+    </span>
+  )
+}
