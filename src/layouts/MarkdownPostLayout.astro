@@ -38,7 +38,7 @@ const jsonLd = JSON.stringify({
   <ScrollProgress target="[data-reading-root]" label="Reading progress" />
   <div class="mx-auto px-3 lg:max-w-3xl lg:px-0" data-reading-root>
     <h1
-      class="text-4xl font-bold mb-2"
+      class="text-5xl mb-2"
       transition:name={`post-${post.id}-title`}
     >
       {post.data.title}
@@ -63,9 +63,11 @@ const jsonLd = JSON.stringify({
     </p>
     {
       post.data.tags.length > 0 && (
-        <ul class="mb-5 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted">
+        <ul class="mb-5 flex flex-wrap gap-2">
           {post.data.tags.map((tag: string) => (
-            <li>{tag}</li>
+            <li class="rounded-md border border-muted/40 bg-muted/10 px-2 py-0.5 font-mono text-xs text-muted">
+              {tag}
+            </li>
           ))}
         </ul>
       )

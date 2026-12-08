@@ -44,6 +44,41 @@
 
 :root {
   color-scheme: light;
+
+  /* One Fraunces file. `font-wonky` / `font-unwonky` only change its axes.
+     WONK is 0 or 1. SOFT is 0–100. Weight is 100–900. opsz is 9–144.
+     A high opsz looks wonky even with WONK at 0, so each preset sets it.
+     Override a preset on one element by setting its variables there. */
+  --fraunces-wonky-weight: 350;
+  --fraunces-wonky-soft: 50;
+  --fraunces-wonky-opsz: 144;
+
+  --fraunces-unwonky-weight: 350;
+  --fraunces-unwonky-soft: 50;
+  --fraunces-unwonky-opsz: 32;
+}
+
+/* Always shipped, so the preset weight beats `font-medium` / `font-bold`. */
+.font-wonky {
+  font-family: var(--font-fraunces);
+  font-weight: var(--fraunces-wonky-weight);
+  font-optical-sizing: none;
+  font-variation-settings:
+    "wght" var(--fraunces-wonky-weight),
+    "SOFT" var(--fraunces-wonky-soft),
+    "WONK" 1,
+    "opsz" var(--fraunces-wonky-opsz);
+}
+
+.font-unwonky {
+  font-family: var(--font-fraunces);
+  font-weight: var(--fraunces-unwonky-weight);
+  font-optical-sizing: none;
+  font-variation-settings:
+    "wght" var(--fraunces-unwonky-weight),
+    "SOFT" var(--fraunces-unwonky-soft),
+    "WONK" 0,
+    "opsz" var(--fraunces-unwonky-opsz);
 }
 
 /* Lift muted and accent on the dark paper. #5C5854 is about 2.7:1 on #141414. */
@@ -73,6 +108,7 @@
   h5,
   h6 {
     font-family: var(--font-fraunces);
+    /* Optical size follows the font size. `font-wonky` / `font-unwonky` pin the axes instead. */
     font-optical-sizing: auto;
   }
 
