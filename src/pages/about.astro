@@ -1,11 +1,11 @@
 ---
+import PageSection from "../components/PageSection.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
 <BaseLayout pageTitle="About" description="About Ryan Wilson.">
-  <section class="max-w-2xl mr-auto space-y-5 px-3 lg:px-0 text-lg">
-    <h1 class="text-3xl font-medium">About</h1>
+  <PageSection title="About" class="max-w-2xl mr-auto text-lg">
     <p>Hi! I'm Ryan and this is my blog!</p>
     <p>This site will update as I learn more about Astro... Stay tuned!</p>
-  </section>
+  </PageSection>
 </BaseLayout>

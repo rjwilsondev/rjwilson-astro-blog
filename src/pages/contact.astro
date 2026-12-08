@@ -1,4 +1,6 @@
 ---
+import PageSection from "../components/PageSection.astro";
+import TextLink from "../components/TextLink.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
@@ -6,16 +8,14 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   pageTitle="Contact"
   description="Email Ryan Wilson at ryan@rjwilson.dev."
 >
-  <section class="max-w-2xl mr-auto space-y-5 px-3 lg:px-0 text-lg">
-    <h1 class="text-3xl font-medium">Contact</h1>
+  <PageSection title="Contact" class="max-w-2xl mr-auto text-lg">
     <p>
       Email is the way to reach me for now. A form will replace this page later.
     </p>
     <p>
-      <a
-        class="font-medium underline-offset-4 hover:underline"
-        href="mailto:ryan@rjwilson.dev">Email ryan@rjwilson.dev</a
+      <TextLink class="font-medium" href="mailto:ryan@rjwilson.dev"
+        >Email ryan@rjwilson.dev</TextLink
       >
     </p>
-  </section>
+  </PageSection>
 </BaseLayout>

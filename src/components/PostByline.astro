@@ -1,0 +1,49 @@
+---
+import PostBylineContent from "./PostBylineContent.astro";
+
+interface Props {
+  author: string;
+  pubDate: Date;
+  draft?: boolean;
+  /** Markdown or HTML. Ignored when `minutes` is set. */
+  source?: string;
+  /** Precomputed minutes, so a byline can match schema output exactly. */
+  minutes?: number;
+  words?: number;
+  /** View-transition name. Omit on surfaces that do not animate. */
+  transitionName?: string;
+  class?: string;
+}
+
+const {
+  author,
+  pubDate,
+  draft = false,
+  source,
+  minutes,
+  words,
+  transitionName,
+  class: className,
+} = Astro.props;
+
+const content = {
+  author,
+  pubDate,
+  draft,
+  ...(source !== undefined ? { source } : {}),
+  ...(minutes !== undefined ? { minutes } : {}),
+  ...(words !== undefined ? { words } : {}),
+};
+---
+
+{
+  transitionName ? (
+    <p class:list={["mb-5 text-muted", className]} transition:name={transitionName}>
+      <PostBylineContent {...content} />
+    </p>
+  ) : (
+    <p class:list={["mb-5 text-muted", className]}>
+      <PostBylineContent {...content} />
+    </p>
+  )
+}

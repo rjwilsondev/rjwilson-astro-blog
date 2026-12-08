@@ -1,0 +1,22 @@
+---
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  /** View-transition name shared with the post page, such as `post-id-img`. */
+  transitionName: string;
+  class?: string;
+}
+
+const { src, alt, transitionName, class: className } = Astro.props;
+---
+
+<Image
+  transition:name={transitionName}
+  transition:animate="initial"
+  class:list={[className]}
+  alt={alt}
+  src={src}
+/>

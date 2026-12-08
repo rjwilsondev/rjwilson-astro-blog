@@ -1,4 +1,5 @@
 ---
+import TextLink from "./TextLink.astro";
 import ThemeToggle from "./ThemeToggle.astro";
 ---
 
@@ -16,25 +17,18 @@ import ThemeToggle from "./ThemeToggle.astro";
       <ThemeToggle className="md:order-last md:mr-5 md:ml-auto" />
     </div>
     <div class="flex flex-wrap items-center gap-x-1 gap-y-1 md:contents">
-      <a
+      <TextLink
         href="/resume"
-        class="inline-flex min-h-11 items-center px-2 underline-offset-4 hover:underline"
-        >Resume</a
+        class="inline-flex min-h-11 items-center px-2">Resume</TextLink
       >
-      <a
-        href="/blog"
-        class="inline-flex min-h-11 items-center px-2 underline-offset-4 hover:underline"
-        >Blog</a
+      <TextLink href="/blog" class="inline-flex min-h-11 items-center px-2"
+        >Blog</TextLink
       >
-      <a
-        href="/contact"
-        class="inline-flex min-h-11 items-center px-2 underline-offset-4 hover:underline"
-        >Contact</a
+      <TextLink href="/contact" class="inline-flex min-h-11 items-center px-2"
+        >Contact</TextLink
       >
-      <a
-        href="/rss.xml"
-        class="inline-flex min-h-11 items-center px-2 underline-offset-4 hover:underline"
-        >RSS</a
+      <TextLink href="/rss.xml" class="inline-flex min-h-11 items-center px-2"
+        >RSS</TextLink
       >
     </div>
   </nav>
