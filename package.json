@@ -8,6 +8,7 @@
     "build": "astro check && astro build",
     "preview": "astro preview",
     "astro": "astro",
+    "test": "node --test src/lib/*.test.ts",
     "format:check": "prettier --check .",
     "deploy": "npm run build && npx wrangler pages deploy dist"
   },

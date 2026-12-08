@@ -1,5 +1,6 @@
 ---
 import { Image } from "astro:assets";
+import ReadingTime from "./ReadingTime.astro";
 import { formatPubDate, pubDateTime } from "../lib/formatPubDate";
 
 const { post } = Astro.props;
@@ -19,6 +20,7 @@ const { post } = Astro.props;
     <time datetime={pubDateTime(post.data.pubDate)}>
       {formatPubDate(post.data.pubDate)}
     </time>
+    <ReadingTime source={post.body ?? ""} separator />
     {
       post.data.draft && (
         <span class="ml-2 text-sm uppercase tracking-wide">Draft</span>

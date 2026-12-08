@@ -2,11 +2,15 @@
 const { post } = Astro.props;
 import { Image } from "astro:assets";
 import BaseLayout from "./BaseLayout.astro";
+import ReadingTime from "../components/ReadingTime.astro";
+import ScrollProgress from "../components/ScrollProgress.astro";
+import ShareLinks from "../components/ShareLinks.astro";
 import { formatPubDate, pubDateTime } from "../lib/formatPubDate";
 import { addHeadingAnchors } from "../lib/headingAnchors";
-import ShareLinks from "../components/ShareLinks.astro";
+import { readingTime } from "../lib/readingTime";
 
 const articleHtml = addHeadingAnchors(await Astro.slots.render("default"));
+const estimate = readingTime(post.body ?? "");
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const jsonLd = JSON.stringify({
   "@context": "https://schema.org",
@@ -14,6 +18,8 @@ const jsonLd = JSON.stringify({
   headline: post.data.title,
   description: post.data.description,
   datePublished: post.data.pubDate.toISOString(),
+  ...(estimate.words > 0 ? { wordCount: estimate.words } : {}),
+  ...(estimate.minutes > 0 ? { timeRequired: estimate.duration } : {}),
   url: canonical,
   author: {
     "@type": "Person",
@@ -29,9 +35,10 @@ const jsonLd = JSON.stringify({
   ogType="article"
 >
   <script is:inline type="application/ld+json" set:html={jsonLd} />
-  <div class="mx-auto px-3 lg:max-w-3xl lg:px-0">
+  <ScrollProgress target="[data-reading-root]" label="Reading progress" />
+  <div class="mx-auto px-3 lg:max-w-3xl lg:px-0" data-reading-root>
     <h1
-      class="text-4xl font-bold mb-2"
+      class="text-5xl mb-2"
       transition:name={`post-${post.id}-title`}
     >
       {post.data.title}
@@ -43,6 +50,11 @@ const jsonLd = JSON.stringify({
       <time datetime={pubDateTime(post.data.pubDate)}>
         {formatPubDate(post.data.pubDate)}
       </time>
+      <ReadingTime
+        minutes={estimate.minutes}
+        words={estimate.words}
+        separator
+      />
       {
         post.data.draft && (
           <span class="ml-2 text-sm uppercase tracking-wide">Draft</span>
@@ -51,9 +63,11 @@ const jsonLd = JSON.stringify({
     </p>
     {
       post.data.tags.length > 0 && (
-        <ul class="mb-5 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted">
+        <ul class="mb-5 flex flex-wrap gap-2">
           {post.data.tags.map((tag: string) => (
-            <li>{tag}</li>
+            <li class="rounded-md border border-muted/40 bg-muted/10 px-2 py-0.5 font-mono text-xs text-muted">
+              {tag}
+            </li>
           ))}
         </ul>
       )
