@@ -6,7 +6,10 @@ const { className } = Astro.props;
   id="themeToggle"
   type="button"
   aria-label="Toggle color theme"
-  class:list={["px-1 py-1 text-ink md:px-2", className]}
+  class:list={[
+    "inline-flex size-11 shrink-0 items-center justify-center text-ink hover:cursor-pointer",
+    className,
+  ]}
 >
   <svg
     xmlns="http://www.w3.org/2000/svg"

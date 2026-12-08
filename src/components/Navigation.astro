@@ -2,20 +2,41 @@
 import ThemeToggle from "./ThemeToggle.astro";
 ---
 
-<header class="md:mx-auto md:max-w-4xl text-lg">
+<header class="text-lg md:mx-auto md:max-w-4xl">
   <nav
-    class="flex flex-wrap items-center gap-x-0.5 gap-y-2 px-3 py-10 text-base underline-offset-4 md:gap-4 md:text-lg lg:px-0"
+    aria-label="Primary"
+    class="flex flex-col gap-1 px-3 py-6 md:flex-row md:items-center md:gap-4 md:py-10 lg:px-0"
   >
-    <a href="/" class="font-serif text-lg md:mr-10 md:text-2xl">rjwilson.dev</a>
-    <a
-      href="/resume.pdf"
-      class="px-0.5 hover:underline md:px-2"
-      target="_blank"
-      rel="noopener noreferrer">Resume</a
-    >
-    <a href="/blog" class="px-0.5 hover:underline md:px-2">Blog</a>
-    <a href="/contact" class="px-0.5 hover:underline md:px-2">Contact</a>
-    <a href="/rss.xml" class="px-0.5 hover:underline md:px-2">RSS</a>
-    <ThemeToggle className="md:mr-5 ml-auto shrink-0" />
+    <div class="flex items-center justify-between md:contents">
+      <a
+        href="/"
+        class="inline-flex min-h-11 items-center font-serif text-lg md:mr-10 md:text-2xl ml-2 md:ml-0"
+        >rjwilson.dev</a
+      >
+      <ThemeToggle className="md:order-last md:mr-5 md:ml-auto" />
+    </div>
+    <div class="flex flex-wrap items-center gap-x-1 gap-y-1 md:contents">
+      <a
+        href="/resume.pdf"
+        class="inline-flex min-h-11 items-center px-2 underline-offset-4 hover:underline"
+        target="_blank"
+        rel="noopener noreferrer">Resume</a
+      >
+      <a
+        href="/blog"
+        class="inline-flex min-h-11 items-center px-2 underline-offset-4 hover:underline"
+        >Blog</a
+      >
+      <a
+        href="/contact"
+        class="inline-flex min-h-11 items-center px-2 underline-offset-4 hover:underline"
+        >Contact</a
+      >
+      <a
+        href="/rss.xml"
+        class="inline-flex min-h-11 items-center px-2 underline-offset-4 hover:underline"
+        >RSS</a
+      >
+    </div>
   </nav>
 </header>
