@@ -28,6 +28,12 @@
   initial-value: #a61c1c;
 }
 
+@property --color-resume-blue {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #1a365d;
+}
+
 /* `inline` so font utilities use the variables the Font component sets. */
 @theme inline {
   --font-sans: var(--font-geist);
@@ -40,6 +46,7 @@
   --color-ink: #1a1a1a;
   --color-muted: #5c5854;
   --color-accent: #a61c1c;
+  --color-resume-blue: #1a365d;
 }
 
 :root {
