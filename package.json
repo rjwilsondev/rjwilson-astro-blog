@@ -1,0 +1,32 @@
+{
+  "name": "rjwilson-astro-blog",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "lint": "turbo run lint",
+    "format:check": "turbo run //#format:root",
+    "format:root": "prettier --check .",
+    "dev": "turbo run dev --filter=@rjwilson/web",
+    "deploy": "npm run build && npx wrangler pages deploy apps/web/dist --project-name rjwilsondev-blog"
+  },
+  "devDependencies": {
+    "@rjwilson/prettier-config": "*",
+    "prettier": "^3.10.2",
+    "turbo": "^2.11.14"
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "npm",
+      "version": "^11.21.1"
+    }
+  },
+  "prettier": "@rjwilson/prettier-config"
+}

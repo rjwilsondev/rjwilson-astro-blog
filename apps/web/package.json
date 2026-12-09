@@ -1,5 +1,6 @@
 {
-  "name": "rjwilson-astro-blog",
+  "name": "@rjwilson/web",
+  "private": true,
   "type": "module",
   "version": "0.0.1",
   "scripts": {
@@ -8,9 +9,7 @@
     "build": "astro check && astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "test": "node --test src/lib/*.test.ts",
-    "format:check": "prettier --check .",
-    "deploy": "npm run build && npx wrangler pages deploy dist"
+    "test": "node --test src/lib/*.test.ts"
   },
   "engines": {
     "node": ">=22.23.4"
@@ -18,12 +17,14 @@
   "dependencies": {
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.7",
+    "@rjwilson/shared-types": "*",
     "astro": "^7.4.14",
     "astro-expressive-code": "^0.44.4"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@astrojs/ts-plugin": "^1.11.0",
+    "@rjwilson/typescript-config": "*",
     "@tailwindcss/vite": "^4.3.5",
     "prettier": "^3.10.2",
     "tailwindcss": "^4.3.5",

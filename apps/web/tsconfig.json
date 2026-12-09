@@ -1,12 +1,5 @@
 {
-  "extends": "astro/tsconfigs/strictest",
+  "extends": "@rjwilson/typescript-config/astro.json",
   "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist", "**/*.test.ts"],
-  "compilerOptions": {
-    "plugins": [
-      {
-        "name": "@astrojs/ts-plugin"
-      }
-    ]
-  }
+  "exclude": ["dist", "**/*.test.ts"]
 }
