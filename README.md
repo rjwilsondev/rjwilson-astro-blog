@@ -1,47 +1,66 @@
-# Astro Starter Kit: Minimal
+# rjwilson.dev
 
-```sh
-npm create astro@latest -- --template minimal
-```
+Static site for [rjwilson.dev](https://rjwilson.dev). Astro builds it, and GitHub Actions deploys the output to Cloudflare Pages.
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/withastro/astro/tree/latest/examples/minimal)
-[![Open with CodeSandbox](https://assets.codesandbox.io/github/button-edit-lime.svg)](https://codesandbox.io/p/sandbox/github/withastro/astro/tree/latest/examples/minimal)
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/withastro/astro?devcontainer_path=.devcontainer/minimal/devcontainer.json)
+The repo is an npm workspaces monorepo run by Turborepo. The site is `apps/web`. Shared config and types are in `packages/`. A later change will add a Cloudflare Worker at `apps/api`. This repo does not contain that Worker yet.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
-
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
+## Layout
 
 ```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
+.
+├── apps/
+│   └── web/                 # @rjwilson/web — the Astro site
+├── packages/
+│   ├── typescript-config/   # @rjwilson/typescript-config
+│   ├── prettier-config/     # @rjwilson/prettier-config
+│   └── shared-types/        # @rjwilson/shared-types (empty until the Worker needs it)
+├── package.json             # workspaces and root scripts
+├── package-lock.json        # one lockfile for every workspace
+└── turbo.json
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+## Install
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+Use the Node version in `.nvmrc` (26). From the repo root:
 
-Any static assets, like images, can be placed in the `public/` directory.
+```sh
+npm install
+```
 
-## 🧞 Commands
+Install from the root only. The lockfile covers every workspace.
 
-All commands are run from the root of the project, from a terminal:
+## Commands
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+Run these from the repo root. Turborepo runs the matching script in each workspace.
 
-## 👀 Want to learn more?
+| Command                | Action                                                                 |
+| :--------------------- | :--------------------------------------------------------------------- |
+| `npm run dev`          | Dev server for the site at `localhost:4321`                            |
+| `npm run build`        | Type-check and build the site to `apps/web/dist/`                      |
+| `npm test`             | Run the site's `node --test` suite                                     |
+| `npm run lint`         | Run lint tasks (none today; reserved for a later `apps/api`)           |
+| `npm run format:check` | Prettier check once, from the root                                     |
+| `npm run deploy`       | Build, then deploy `apps/web/dist` to Pages project `rjwilsondev-blog` |
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+The same site scripts can be aimed at that workspace:
+
+```sh
+npm run dev -w @rjwilson/web
+npm run build -w @rjwilson/web
+npm test -w @rjwilson/web
+npm run preview -w @rjwilson/web
+```
+
+Keep `format:check` at the root. Prettier started inside `apps/web` does not use the root `.gitignore`, so it checks `dist/`.
+
+## Deploy
+
+Pushes to `main` deploy from GitHub Actions (environment `Prod`) with:
+
+```sh
+npx wrangler pages deploy apps/web/dist --project-name rjwilsondev-blog
+```
+
+That job uses the existing `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets. `npm run deploy` runs the same upload locally when those credentials are in the environment.
+
+`apps/web/wrangler.toml` sets `pages_build_output_dir` to `./dist` for commands run from `apps/web`. If the Pages project is also connected to this Git repository in the Cloudflare dashboard, update that project's root directory and build output so they match this layout. Production deploys from this repo are the Actions upload above.
