@@ -1,21 +1,18 @@
 # rjwilson.dev
 
-Static site for [rjwilson.dev](https://rjwilson.dev). Astro builds it, and GitHub Actions deploys the output to Cloudflare Pages.
+Static site for [rjwilson.dev](https://rjwilson.dev). Astro builds it, and GitHub Actions deploys the output to Cloudflare Pages. The Pages project is not connected to Git; Actions is the deploy path.
 
-The repo is an npm workspaces monorepo run by Turborepo. The site is `apps/web`. Shared config and types are in `packages/`. A later change will add a Cloudflare Worker at `apps/api`. This repo does not contain that Worker yet.
+The repo is an npm workspaces monorepo run by Turborepo. The site is `apps/web`. `packages/` is reserved for code shared by the site and a future Worker at `apps/api` (a comments package, for example). It is empty for now. This repo does not contain that Worker yet.
 
 ## Layout
 
 ```text
 .
 ├── apps/
-│   └── web/                 # @rjwilson/web — the Astro site
-├── packages/
-│   ├── typescript-config/   # @rjwilson/typescript-config
-│   ├── prettier-config/     # @rjwilson/prettier-config
-│   └── shared-types/        # @rjwilson/shared-types (empty until the Worker needs it)
-├── package.json             # workspaces and root scripts
-├── package-lock.json        # one lockfile for every workspace
+│   └── web/          # @rjwilson/web — the Astro site
+├── packages/         # shared code later; empty today
+├── package.json      # workspaces and root scripts
+├── package-lock.json # one lockfile for every workspace
 └── turbo.json
 ```
 
@@ -63,4 +60,4 @@ npx wrangler pages deploy apps/web/dist --project-name rjwilsondev-blog
 
 That job uses the existing `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets. `npm run deploy` runs the same upload locally when those credentials are in the environment.
 
-`apps/web/wrangler.toml` sets `pages_build_output_dir` to `./dist` for commands run from `apps/web`. If the Pages project is also connected to this Git repository in the Cloudflare dashboard, update that project's root directory and build output so they match this layout. Production deploys from this repo are the Actions upload above.
+`apps/web/wrangler.toml` sets `pages_build_output_dir` to `./dist` for commands run from `apps/web`.

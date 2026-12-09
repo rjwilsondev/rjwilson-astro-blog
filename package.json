@@ -15,7 +15,6 @@
     "deploy": "npm run build && npx wrangler pages deploy apps/web/dist --project-name rjwilsondev-blog"
   },
   "devDependencies": {
-    "@rjwilson/prettier-config": "*",
     "prettier": "^3.10.2",
     "turbo": "^2.11.14"
   },
@@ -25,8 +24,7 @@
   "devEngines": {
     "packageManager": {
       "name": "npm",
-      "version": "^11.20.0"
+      "version": "^11.17.0"
     }
-  },
-  "prettier": "@rjwilson/prettier-config"
+  }
 }
