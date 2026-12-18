@@ -6,11 +6,14 @@ import type {
   Page,
   PageQuery,
 } from "@rjwilson/shared";
-import { paginate } from "../../lib/page.ts";
+import { createCommentId } from "../../lib/comment-id.ts";
+import { slicePage } from "../../lib/comment-page.ts";
 import type { CommentRepository } from "../../ports/repositories.ts";
 
 export class MemoryCommentRepository implements CommentRepository {
   private readonly rows: AdminComment[] = [];
+
+  constructor(private readonly clock: () => Date = () => new Date()) {}
 
   async listApproved(
     postSlug: string,
@@ -18,8 +21,8 @@ export class MemoryCommentRepository implements CommentRepository {
   ): Promise<Page<Comment>> {
     const approved = this.rows
       .filter((row) => row.postSlug === postSlug && row.status === "approved")
-      .sort(byCreatedAt);
-    const result = paginate(approved, page);
+      .sort(oldestFirst);
+    const result = slicePage(approved, page);
     return {
       nextCursor: result.nextCursor,
       items: result.items.map(toPublicComment),
@@ -32,14 +35,14 @@ export class MemoryCommentRepository implements CommentRepository {
   ): Promise<Page<AdminComment>> {
     const matched = this.rows
       .filter((row) => row.status === status)
-      .sort((left, right) => right.createdAt.localeCompare(left.createdAt));
-    return paginate(matched, page);
+      .sort(newestFirst);
+    return slicePage(matched, page);
   }
 
   async insert(input: NewComment): Promise<AdminComment> {
-    const now = new Date().toISOString();
+    const now = this.clock();
     const row: AdminComment = {
-      id: crypto.randomUUID(),
+      id: createCommentId(now.getTime()),
       postSlug: input.postSlug,
       parentId: input.parentId ?? null,
       authorName: input.authorName,
@@ -49,7 +52,7 @@ export class MemoryCommentRepository implements CommentRepository {
       bodyHtml: input.bodyHtml,
       status: input.status ?? "pending",
       flags: input.flags ?? null,
-      createdAt: now,
+      createdAt: now.toISOString(),
       updatedAt: null,
     };
     this.rows.push(row);
@@ -60,23 +63,44 @@ export class MemoryCommentRepository implements CommentRepository {
     const row = this.rows.find((item) => item.id === id);
     if (!row) return false;
     row.status = status;
-    row.updatedAt = new Date().toISOString();
+    row.updatedAt = this.clock().toISOString();
     return true;
   }
 
   async delete(id: string): Promise<boolean> {
     const index = this.rows.findIndex((item) => item.id === id);
     if (index === -1) return false;
+    const removed = this.rows[index];
+    if (!removed) return false;
     this.rows.splice(index, 1);
+    for (const row of this.rows) {
+      if (row.parentId === removed.id) row.parentId = null;
+    }
     return true;
   }
 }
 
-function byCreatedAt(
-  left: { createdAt: string },
-  right: { createdAt: string },
+function oldestFirst(
+  left: { createdAt: string; id: string },
+  right: { createdAt: string; id: string },
 ): number {
-  return left.createdAt.localeCompare(right.createdAt);
+  return compare(left, right);
+}
+
+function newestFirst(
+  left: { createdAt: string; id: string },
+  right: { createdAt: string; id: string },
+): number {
+  return compare(right, left);
+}
+
+function compare(
+  left: { createdAt: string; id: string },
+  right: { createdAt: string; id: string },
+): number {
+  const created = left.createdAt.localeCompare(right.createdAt);
+  if (created !== 0) return created;
+  return left.id.localeCompare(right.id);
 }
 
 function toPublicComment(row: AdminComment): Comment {
