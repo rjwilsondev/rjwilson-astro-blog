@@ -1,15 +1,18 @@
 ---
-const { post } = Astro.props;
+const { post, headings = [] } = Astro.props;
 import BaseLayout from "./BaseLayout.astro";
 import PostByline from "../components/PostByline.astro";
 import PostCover from "../components/PostCover.astro";
 import ScrollProgress from "../components/ScrollProgress.astro";
 import ShareLinks from "../components/ShareLinks.astro";
+import TableOfContents from "../components/TableOfContents.astro";
 import { addHeadingAnchors } from "../lib/headingAnchors";
 import { readingTime } from "../lib/readingTime";
+import { tableOfContents, type TocHeading } from "../lib/toc";
 
 const articleHtml = addHeadingAnchors(await Astro.slots.render("default"));
 const estimate = readingTime(post.body ?? "");
+const toc = tableOfContents(headings as TocHeading[]);
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const jsonLd = JSON.stringify({
   "@context": "https://schema.org",
@@ -35,45 +38,59 @@ const jsonLd = JSON.stringify({
 >
   <script is:inline type="application/ld+json" set:html={jsonLd} />
   <ScrollProgress target="[data-reading-root]" label="Reading progress" />
-  <div class="mx-auto px-3 lg:max-w-3xl lg:px-0" data-reading-root>
-    <h1
-      class="text-5xl mb-2"
-      transition:name={`post-${post.id}-title`}
+  <div
+    class:list={[
+      "mx-auto px-3 lg:px-0",
+      toc.length > 0 ? "lg:max-w-none" : "lg:max-w-3xl",
+    ]}
+    data-reading-root
+  >
+    <div
+      class:list={[
+        toc.length > 0 &&
+          "lg:grid lg:grid-cols-[minmax(0,1fr)_12.5rem] lg:items-start lg:gap-10",
+      ]}
     >
-      {post.data.title}
-    </h1>
-    <PostByline
-      author={post.data.author}
-      pubDate={post.data.pubDate}
-      draft={post.data.draft}
-      minutes={estimate.minutes}
-      words={estimate.words}
-      transitionName={`post-${post.id}-author`}
-    />
-    {
-      post.data.tags.length > 0 && (
-        <ul class="mb-5 flex flex-wrap gap-2">
-          {post.data.tags.map((tag: string) => (
-            <li class="rounded-md border border-muted/40 bg-muted/10 px-2 py-0.5 font-mono text-xs text-muted">
-              {tag}
-            </li>
-          ))}
-        </ul>
-      )
-    }
-    <ShareLinks title={post.data.title} />
-    {
-      post.data.cover && (
-        <div class="mb-3 h-[400px] w-full lg:h-[600px]">
-          <PostCover
-            src={post.data.cover}
-            alt={post.data.imageAlt ?? ""}
-            transitionName={`post-${post.id}-img`}
-            class="h-full w-full object-contain"
-          />
-        </div>
-      )
-    }
-    <article class="post max-w-4xl" set:html={articleHtml} />
+      <div class="min-w-0">
+        <h1 class="mb-2 text-5xl" transition:name={`post-${post.id}-title`}>
+          {post.data.title}
+        </h1>
+        <PostByline
+          author={post.data.author}
+          pubDate={post.data.pubDate}
+          draft={post.data.draft}
+          minutes={estimate.minutes}
+          words={estimate.words}
+          transitionName={`post-${post.id}-author`}
+        />
+        {
+          post.data.tags.length > 0 && (
+            <ul class="mb-5 flex flex-wrap gap-2">
+              {post.data.tags.map((tag: string) => (
+                <li class="rounded-md border border-muted/40 bg-muted/10 px-2 py-0.5 font-mono text-xs text-muted">
+                  {tag}
+                </li>
+              ))}
+            </ul>
+          )
+        }
+        <ShareLinks title={post.data.title} />
+        <TableOfContents items={toc} variant="inline" />
+        {
+          post.data.cover && (
+            <div class="mb-3 h-[400px] w-full lg:h-[600px]">
+              <PostCover
+                src={post.data.cover}
+                alt={post.data.imageAlt ?? ""}
+                transitionName={`post-${post.id}-img`}
+                class="h-full w-full object-contain"
+              />
+            </div>
+          )
+        }
+        <article class="post max-w-4xl" set:html={articleHtml} />
+      </div>
+      <TableOfContents items={toc} variant="sidebar" />
+    </div>
   </div>
 </BaseLayout>
