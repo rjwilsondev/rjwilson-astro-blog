@@ -1,15 +1,37 @@
 ---
-// const platform = "github";
-// const username = "rjwilsondev";
+import TextLink from "./TextLink.astro";
+import { footerLinks, footerYear } from "../lib/footer";
+
+const year = footerYear();
 ---
 
-<footer class="h-[180px] w-full flex flex-col justify-center items-center">
-  <div class="lg:max-w-5xl m-auto grid gap-x-5 gap-y-1 grid-cols-2 text-center">
-    <p>Github</p>
-    <p>LinkedIn</p>
-    <p>Twitter</p>
-    <p>Contact</p>
+<footer class="mt-16 border-t border-muted/40">
+  <div
+    class="mx-auto flex w-full max-w-4xl flex-col items-center gap-3 px-3 py-10 text-center"
+  >
+    <nav aria-label="Social" class="w-full">
+      <ul
+        class="mx-auto grid max-w-sm grid-cols-2 justify-items-center gap-x-6 gap-y-1 text-lg sm:flex sm:max-w-none sm:flex-wrap sm:justify-center sm:gap-x-2"
+      >
+        {
+          footerLinks.map((link) => (
+            <li>
+              <TextLink
+                href={link.href}
+                external={link.external}
+                class="inline-flex min-h-11 items-center px-2"
+              >
+                {link.label}
+                {link.external && (
+                  <span class="sr-only"> (opens in a new tab)</span>
+                )}
+              </TextLink>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <TextLink href="#main" class="text-sm text-muted">Back to top</TextLink>
+    <p class="text-sm text-muted">All rights reserved © RJ Wilson {year}</p>
   </div>
-  <a href="#main" class="block pb-1">Back to top</a>
-  <p class="block pb-1">All rights reserved © RJ Wilson 2023</p>
 </footer>
