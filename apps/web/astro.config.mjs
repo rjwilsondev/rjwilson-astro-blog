@@ -1,5 +1,7 @@
 import { defineConfig, fontProviders } from "astro/config";
+import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
+import solidJs from "@astrojs/solid-js";
 import tailwindcss from "@tailwindcss/vite";
 import expressiveCode from "astro-expressive-code";
 
@@ -13,6 +15,8 @@ const variableLatin = {
 export default defineConfig({
   site: "https://rjwilson.dev",
   integrations: [
+    // Expressive Code before MDX so fenced blocks in `.md` and `.mdx` both
+    // get the same themes. Solid registers the island renderer for MDX.
     expressiveCode({
       // Light is the base theme. `.dark` on <html> selects the dark theme.
       // The media query would ignore a manual light choice, so it stays off.
@@ -24,8 +28,10 @@ export default defineConfig({
         codeFontFamily: "var(--font-geist-mono), ui-monospace, monospace",
       },
     }),
+    solidJs(),
+    mdx(),
     sitemap({
-      filter: (page) => !page.includes("/404"),
+      filter: (page) => !page.includes("/404") && !page.includes("/demos/"),
     }),
   ],
   vite: {

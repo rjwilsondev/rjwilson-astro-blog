@@ -1,0 +1,29 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+
+interface Props {
+  frontmatter?: {
+    pageTitle?: string;
+    description?: string;
+    robots?: string;
+  };
+}
+
+const { frontmatter } = Astro.props;
+const pageTitle = frontmatter?.pageTitle ?? "Demo";
+const description = frontmatter?.description;
+const robots = frontmatter?.robots;
+---
+
+<BaseLayout
+  pageTitle={pageTitle}
+  {...(description ? { description } : {})}
+  {...(robots ? { robots } : {})}
+>
+  <div class="mx-auto px-3 pt-2 pb-16 lg:max-w-3xl lg:px-0">
+    <h1 class="mb-4 text-4xl">{pageTitle}</h1>
+    <article class="post">
+      <slot />
+    </article>
+  </div>
+</BaseLayout>
