@@ -8,7 +8,9 @@
   "scripts": {
     "build": "turbo run build",
     "test": "turbo run test",
+    "typecheck": "turbo run typecheck",
     "lint": "turbo run lint",
+    "check:migrations": "turbo run check:migrations",
     "format:check": "turbo run //#format:root",
     "format:root": "prettier --check .",
     "dev": "turbo run dev --filter=@rjwilson/web",
@@ -26,5 +28,9 @@
       "name": "npm",
       "version": "^11.17.0"
     }
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261203.1": true
   }
 }

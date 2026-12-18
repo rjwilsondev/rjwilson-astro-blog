@@ -1,0 +1,26 @@
+{
+  "name": "@rjwilson/api",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --local",
+    "build": "wrangler deploy --dry-run --outdir dist",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit",
+    "check:migrations": "node scripts/check-migrations.mjs",
+    "cf-typegen": "wrangler types --strict-vars false"
+  },
+  "dependencies": {
+    "@hono/zod-validator": "^0.7.6",
+    "@rjwilson/shared": "*",
+    "hono": "^4.11.3",
+    "jose": "^6.1.3"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.3",
+    "vitest": "^4.0.16",
+    "wrangler": "^4.171.1"
+  }
+}
