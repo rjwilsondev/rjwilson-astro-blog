@@ -12,6 +12,8 @@ interface Props {
   words?: number;
   /** View-transition name. Omit on surfaces that do not animate. */
   transitionName?: string;
+  /** Blog collection id. Omit on lists; the post page passes `post.id`. */
+  slug?: string;
   class?: string;
 }
 
@@ -23,6 +25,7 @@ const {
   minutes,
   words,
   transitionName,
+  slug,
   class: className,
 } = Astro.props;
 
@@ -33,6 +36,7 @@ const content = {
   ...(source !== undefined ? { source } : {}),
   ...(minutes !== undefined ? { minutes } : {}),
   ...(words !== undefined ? { words } : {}),
+  ...(slug !== undefined ? { slug } : {}),
 };
 ---
 
