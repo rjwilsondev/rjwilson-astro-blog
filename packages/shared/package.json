@@ -4,7 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./headers": "./src/headers.ts",
+    "./visitor": "./src/visitor.ts"
   },
   "scripts": {
     "build": "tsc --noEmit",

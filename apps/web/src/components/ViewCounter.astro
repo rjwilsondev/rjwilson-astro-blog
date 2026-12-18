@@ -1,0 +1,34 @@
+---
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+// Unset means no beacon and no count. Do not fall back to the production API.
+const apiBase = import.meta.env.PUBLIC_API_BASE_URL ?? "";
+---
+
+<span
+  class="view-count"
+  data-view-counter
+  data-slug={slug}
+  data-api-base={apiBase}
+  hidden
+>
+  <span aria-hidden="true"> · </span>
+  <span data-view-label aria-live="polite"></span>
+</span>
+
+<script>
+  import { syncPostViews } from "../lib/viewCount";
+
+  const renderViews = () => {
+    void syncPostViews(document);
+  };
+
+  // page-load covers the first paint and each ClientRouter swap.
+  // The direct call covers a swap that executes this module after page-load.
+  // data-bound on the root stops those two calls from both POSTing.
+  document.addEventListener("astro:page-load", renderViews);
+  renderViews();
+</script>
