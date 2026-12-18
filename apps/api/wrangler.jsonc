@@ -1,0 +1,61 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "rjwilson-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-18",
+  "compatibility_flags": ["nodejs_compat"],
+  "upload_source_maps": true,
+  // The Worker is the origin for this hostname. Pages keeps serving rjwilson.dev.
+  // workers_dev stays off so a later deploy does not also publish a workers.dev URL.
+  "workers_dev": false,
+  "routes": [{ "pattern": "api.rjwilson.dev", "custom_domain": true }],
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "head_sampling_rate": 1 },
+    "traces": { "enabled": true, "head_sampling_rate": 0.01 },
+  },
+  // Public GETs set Cache-Control. Workers Cache answers repeats at the edge.
+  // Free-plan availability was unverified in the foundation HLD; confirm on the first deploy.
+  "cache": { "enabled": true },
+  "triggers": {
+    "crons": ["0 3 * * *"],
+  },
+  "vars": {
+    "ALLOWED_ORIGINS": "https://rjwilson.dev,http://localhost:4321,http://127.0.0.1:4321",
+    "ACCESS_TEAM_DOMAIN": "",
+    "ACCESS_AUD": "",
+    // Default deny. A local .dev.vars file may set this to "true" together with ENVIRONMENT=development.
+    "ACCESS_DEV_BYPASS": "false",
+    "ENVIRONMENT": "production",
+    "VIEWS_ENABLED": "true",
+  },
+  "secrets": {
+    "required": [
+      "TURNSTILE_SECRET_KEY",
+      "VISITOR_HASH_SECRET",
+      "RESEND_API_KEY",
+    ],
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "blog-db",
+      // Placeholder so `wrangler deploy` cannot auto-provision a database.
+      // Replace this with the id from `wrangler d1 create blog-db` before the first deploy.
+      "database_id": "00000000-0000-4000-8000-000000000001",
+      "migrations_dir": "migrations",
+    },
+  ],
+  "ratelimits": [
+    {
+      "name": "RL_WRITE",
+      "namespace_id": "1001",
+      "simple": { "limit": 20, "period": 60 },
+    },
+    {
+      "name": "RL_ADMIN",
+      "namespace_id": "1002",
+      "simple": { "limit": 60, "period": 60 },
+    },
+  ],
+}

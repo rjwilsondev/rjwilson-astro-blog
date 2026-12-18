@@ -34,6 +34,12 @@ jobs:
             ${{ runner.os }}-turbo-
       - run: npm ci
       - run: npm test
+      - run: npm run typecheck
+      - run: npm run lint
+      - name: Check D1 migration ranges
+        run: |
+          git fetch origin "${{ github.base_ref || 'main' }}" --depth=1
+          npm run check:migrations -w @rjwilson/api -- --against "origin/${{ github.base_ref || 'main' }}"
       - run: npm run build
       - run: npm run format:check
 
