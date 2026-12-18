@@ -4,6 +4,7 @@ import BaseLayout from "./BaseLayout.astro";
 import PostByline from "../components/PostByline.astro";
 import PostCover from "../components/PostCover.astro";
 import ScrollProgress from "../components/ScrollProgress.astro";
+import ReactionBar from "../components/ReactionBar.astro";
 import ShareLinks from "../components/ShareLinks.astro";
 import { addHeadingAnchors } from "../lib/headingAnchors";
 import { readingTime } from "../lib/readingTime";
@@ -75,5 +76,6 @@ const jsonLd = JSON.stringify({
       )
     }
     <article class="post max-w-4xl" set:html={articleHtml} />
+    <ReactionBar targetId={post.id} />
   </div>
 </BaseLayout>

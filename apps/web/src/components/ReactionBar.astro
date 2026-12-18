@@ -1,0 +1,170 @@
+---
+import { reactionChoices } from "../lib/reactions";
+
+interface Props {
+  targetType?: "post" | "comment";
+  targetId: string;
+}
+
+const { targetType = "post", targetId } = Astro.props;
+const headingId = `reactions-${targetType}-${targetId}`;
+---
+
+<section
+  class="mt-12 border-t border-muted/30 pt-6"
+  data-reactions
+  data-target-type={targetType}
+  data-target-id={targetId}
+  aria-labelledby={headingId}
+>
+  <h2 id={headingId} class="mb-3 font-unwonky text-lg text-ink">Reactions</h2>
+  <div class="flex flex-wrap gap-2">
+    {
+      reactionChoices.map((choice) => (
+        <button
+          type="button"
+          data-reaction={choice.kind}
+          aria-pressed="false"
+          aria-label={`${choice.label}, 0`}
+          class="inline-flex cursor-pointer items-center gap-2 rounded-md border border-muted/40 bg-paper px-3 py-2 text-sm text-ink transition-colors duration-500 hover:border-accent motion-reduce:transition-none aria-pressed:border-accent aria-pressed:bg-accent/10"
+        >
+          <span aria-hidden="true">{choice.emoji}</span>
+          <span>{choice.label}</span>
+          <span data-reaction-count class="font-mono text-xs text-muted">
+            0
+          </span>
+        </button>
+      ))
+    }
+  </div>
+  <p data-reaction-status class="mt-2 min-h-5 text-sm text-muted" role="status"
+  ></p>
+</section>
+
+<script>
+  import { VISITOR_ID_HEADER, readOrCreateVisitorId } from "@rjwilson/shared";
+  import {
+    applyOptimisticToggle,
+    emptyReactionBarState,
+    isReactionKind,
+    reactionBarStateFromResponse,
+    reactionButtonViews,
+    reactionsApiBase,
+    type ReactionBarState,
+  } from "../lib/reactions";
+
+  const apiBase = reactionsApiBase(import.meta.env.PUBLIC_API_BASE_URL);
+
+  const mountAll = () => {
+    for (const root of document.querySelectorAll("[data-reactions]")) {
+      if (!(root instanceof HTMLElement)) continue;
+      if (root.dataset.bound === "true") continue;
+      root.dataset.bound = "true";
+      void mountReactionBar(root);
+    }
+  };
+
+  // `astro:page-load` covers ClientRouter swaps. The direct call covers the
+  // first view when this module arrives after that event has already fired.
+  document.addEventListener("astro:page-load", mountAll);
+  mountAll();
+
+  async function mountReactionBar(root: HTMLElement) {
+    const targetType = root.dataset.targetType;
+    const targetId = root.dataset.targetId;
+    if (!targetType || !targetId) return;
+
+    let state = emptyReactionBarState();
+    let pending = false;
+    const status = root.querySelector("[data-reaction-status]");
+
+    const render = () => {
+      for (const view of reactionButtonViews(state)) {
+        const button = root.querySelector(`[data-reaction="${view.kind}"]`);
+        if (!(button instanceof HTMLButtonElement)) continue;
+        button.setAttribute("aria-pressed", view.pressed ? "true" : "false");
+        button.setAttribute("aria-label", view.ariaLabel);
+        const count = button.querySelector("[data-reaction-count]");
+        if (count) count.textContent = String(view.count);
+      }
+    };
+
+    const setStatus = (message: string) => {
+      if (status) status.textContent = message;
+    };
+
+    for (const button of root.querySelectorAll("[data-reaction]")) {
+      if (!(button instanceof HTMLButtonElement)) continue;
+      button.addEventListener("click", () => {
+        const kind = button.dataset.reaction;
+        if (!kind || !isReactionKind(kind)) return;
+        if (!apiBase || pending) return;
+        void toggle(kind);
+      });
+    }
+
+    if (!apiBase) return;
+
+    const load = async () => {
+      pending = true;
+      root.setAttribute("aria-busy", "true");
+      try {
+        const response = await fetch(reactionsUrl(apiBase, targetType, targetId), {
+          headers: visitorHeaders(),
+        });
+        if (!response.ok) throw new Error("Reactions are unavailable.");
+        const next = reactionBarStateFromResponse(await response.json());
+        if (!next) throw new Error("Reactions are unavailable.");
+        state = next;
+        setStatus("");
+      } catch {
+        setStatus("Reactions are unavailable right now.");
+      } finally {
+        pending = false;
+        root.setAttribute("aria-busy", "false");
+        render();
+      }
+    };
+
+    const toggle = async (kind: ReactionBarState["active"][number]) => {
+      const previous = state;
+      pending = true;
+      state = applyOptimisticToggle(state, kind);
+      render();
+      setStatus("");
+      try {
+        const response = await fetch(new URL("/api/v1/reactions", apiBase), {
+          method: "POST",
+          headers: {
+            ...visitorHeaders(),
+            "content-type": "application/json",
+          },
+          body: JSON.stringify({ targetType, targetId, kind }),
+        });
+        if (!response.ok) throw new Error("Could not save that reaction.");
+        const next = reactionBarStateFromResponse(await response.json());
+        if (!next) throw new Error("Could not save that reaction.");
+        state = next;
+      } catch {
+        state = previous;
+        setStatus("Couldn't save that reaction. Try again.");
+      } finally {
+        pending = false;
+        render();
+      }
+    };
+
+    await load();
+  }
+
+  function reactionsUrl(base: string, targetType: string, targetId: string) {
+    const url = new URL("/api/v1/reactions", base);
+    url.searchParams.set("target_type", targetType);
+    url.searchParams.set("target_id", targetId);
+    return url;
+  }
+
+  function visitorHeaders(): HeadersInit {
+    return { [VISITOR_ID_HEADER]: readOrCreateVisitorId() };
+  }
+</script>
