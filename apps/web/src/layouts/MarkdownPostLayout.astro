@@ -64,14 +64,16 @@ const jsonLd = JSON.stringify({
     <ShareLinks title={post.data.title} />
     {
       post.data.cover && (
-        <div class="mb-3 h-[400px] w-full lg:h-[600px]">
-          <PostCover
-            src={post.data.cover}
-            alt={post.data.imageAlt ?? ""}
-            transitionName={`post-${post.id}-img`}
-            class="h-full w-full object-contain"
-          />
-        </div>
+        <PostCover
+          src={post.data.cover}
+          alt={post.data.imageAlt ?? ""}
+          transitionName={`post-${post.id}-img`}
+          slot="cover"
+          priority
+          highPriority
+          pictureClass="mb-3 w-full"
+          class="mx-auto block h-auto max-h-[600px] w-auto max-w-full object-contain"
+        />
       )
     }
     <article class="post max-w-4xl" set:html={articleHtml} />

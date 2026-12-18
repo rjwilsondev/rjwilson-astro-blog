@@ -1,5 +1,5 @@
 ---
-import { Image } from "astro:assets";
+import ResponsiveImage from "../components/ResponsiveImage.astro";
 import TextLink from "../components/TextLink.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import meImage from "../img/me.png";
@@ -14,12 +14,14 @@ import meImage from "../img/me.png";
   >
     <h1 class="text-5xl">Hi, I'm Ryan</h1>
     <p class="text-lg">Software developer. Always learning, always building.</p>
-    <Image
+    <ResponsiveImage
       src={meImage}
-      class="h-36 w-36 rounded-md object-cover md:col-start-2 md:row-span-3 md:row-start-1"
+      slot="portrait"
+      priority
+      highPriority
+      pictureClass="h-36 w-36 md:col-start-2 md:row-span-3 md:row-start-1"
+      class="h-full w-full rounded-md object-cover"
       alt="Portrait of Ryan Wilson"
-      loading="eager"
-      fetchpriority="high"
     />
     <p class="flex flex-wrap items-center gap-x-3 text-lg">
       <TextLink

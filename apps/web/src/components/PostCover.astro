@@ -1,22 +1,41 @@
 ---
 import type { ImageMetadata } from "astro";
-import { Image } from "astro:assets";
+import ResponsiveImage from "./ResponsiveImage.astro";
 
 interface Props {
   src: ImageMetadata;
   alt: string;
   /** View-transition name shared with the post page, such as `post-id-img`. */
   transitionName: string;
-  class?: string;
+  /** `cover` is the post hero. `card` is the list thumbnail. */
+  slot?: "cover" | "card" | undefined;
+  priority?: boolean | undefined;
+  /** The one LCP image on the page. Sets `fetchpriority="high"`. */
+  highPriority?: boolean | undefined;
+  class?: string | undefined;
+  pictureClass?: string | undefined;
 }
 
-const { src, alt, transitionName, class: className } = Astro.props;
+const {
+  src,
+  alt,
+  transitionName,
+  slot = "cover",
+  priority = false,
+  highPriority = false,
+  class: className,
+  pictureClass,
+} = Astro.props;
 ---
 
-<Image
+<ResponsiveImage
   transition:name={transitionName}
   transition:animate="initial"
-  class:list={[className]}
-  alt={alt}
   src={src}
+  alt={alt}
+  slot={slot}
+  priority={priority}
+  highPriority={highPriority}
+  class={className}
+  pictureClass={pictureClass}
 />
