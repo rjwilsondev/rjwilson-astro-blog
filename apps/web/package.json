@@ -10,6 +10,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "test": "node --test src/lib/*.test.ts scripts/check-budget.test.mjs",
+    "typecheck": "astro check",
     "check:budget": "node scripts/check-budget.mjs"
   },
   "engines": {
