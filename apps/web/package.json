@@ -10,7 +10,8 @@
     "preview": "astro preview",
     "astro": "astro",
     "check:islands": "node ./scripts/check-islands.mjs",
-    "test": "node --test src/lib/*.test.ts src/components/interactive/network-waterfall/*.test.ts"
+    "check:budget": "node scripts/check-budget.mjs",
+    "test": "node --test src/lib/*.test.ts scripts/check-budget.test.mjs src/components/interactive/network-waterfall/*.test.ts"
   },
   "engines": {
     "node": ">=22.23.4"

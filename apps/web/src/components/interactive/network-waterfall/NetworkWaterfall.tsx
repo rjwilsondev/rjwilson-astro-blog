@@ -62,6 +62,13 @@ const TYPE_COLOR: Record<ResourceType, string> = {
 const TIP_WIDTH = 292;
 const TIP_HEIGHT = 292;
 
+const WATERFALL_CSS = [
+  ...PHASES.map((phase) => `.wf-${phase}{background:${PHASE_COLOR[phase]}}`),
+  ...Object.entries(TYPE_COLOR).map(
+    ([type, color]) => `.wf-${type}{background:${color}}`,
+  ),
+].join("");
+
 const initialRows = scheduleRequests(REQUESTS, THROTTLES.fiber);
 const initialSpan = Math.max(spanEnd(initialRows), 1);
 
@@ -78,7 +85,7 @@ function chipClass(active: boolean): string {
 function percentIn(time: number, window: TimeWindow): number {
   const width = window.end - window.start;
   if (width <= 0) return 0;
-  return ((time - window.start) / width) * 100;
+  return Math.round(((time - window.start) / width) * 10000) / 100;
 }
 
 export default function NetworkWaterfall() {
@@ -349,8 +356,8 @@ export default function NetworkWaterfall() {
     const span = totalSpan();
     const win = timeWindow();
     return {
-      left: `${(win.start / span) * 100}%`,
-      width: `${((win.end - win.start) / span) * 100}%`,
+      left: `${Math.round((win.start / span) * 10000) / 100}%`,
+      width: `${Math.round(((win.end - win.start) / span) * 10000) / 100}%`,
     };
   };
 
@@ -360,6 +367,7 @@ export default function NetworkWaterfall() {
       data-waterfall
       class="relative mt-6 rounded-md border border-muted/30 bg-paper text-ink"
     >
+      <style>{WATERFALL_CSS}</style>
       <div class="flex flex-wrap items-end justify-between gap-3 border-b border-muted/20 px-3 py-3">
         <div>
           <div class="font-serif text-2xl leading-none">Network</div>
@@ -457,10 +465,7 @@ export default function NetworkWaterfall() {
           <For each={PHASES}>
             {(phase) => (
               <span class="inline-flex items-center gap-1 font-mono text-[10px] text-muted">
-                <span
-                  class="inline-block size-2 rounded-sm"
-                  style={{ "background-color": PHASE_COLOR[phase] }}
-                />
+                <span class={`wf-${phase} inline-block size-2 rounded-sm`} />
                 {phaseLabel(phase)}
               </span>
             )}
@@ -483,11 +488,10 @@ export default function NetworkWaterfall() {
           <For each={scheduled()}>
             {(row) => (
               <div
-                class="absolute top-2.5 h-1.5 rounded-sm"
+                class={`wf-${row.type} absolute top-2.5 h-1.5 rounded-sm`}
                 style={{
-                  left: `${(row.start / totalSpan()) * 100}%`,
-                  width: `${Math.max(((row.end - row.start) / totalSpan()) * 100, 0.6)}%`,
-                  "background-color": TYPE_COLOR[row.type],
+                  left: `${Math.round((row.start / totalSpan()) * 10000) / 100}%`,
+                  width: `${Math.max(Math.round(((row.end - row.start) / totalSpan()) * 10000) / 100, 0.6)}%`,
                   opacity: "0.85",
                 }}
               />
@@ -502,7 +506,7 @@ export default function NetworkWaterfall() {
         <div
           ref={chart}
           data-chart
-          class="overflow-hidden rounded-md border border-muted/20"
+          class="relative overflow-hidden rounded-md border border-muted/20"
         >
           <div class="grid grid-cols-[5.75rem_1fr] sm:grid-cols-[10.5rem_1fr]">
             <div class="border-b border-muted/20 bg-muted/5" />
@@ -610,8 +614,7 @@ export default function NetworkWaterfall() {
                     }}
                   >
                     <span
-                      class="inline-block size-1.5 shrink-0 rounded-full"
-                      style={{ "background-color": TYPE_COLOR[row.type] }}
+                      class={`wf-${row.type} inline-block size-1.5 shrink-0 rounded-full`}
                     />
                     <span class="truncate">{row.name}</span>
                   </button>
@@ -631,12 +634,6 @@ export default function NetworkWaterfall() {
                     }}
                     onMouseLeave={() => setHoverId(null)}
                   >
-                    <Markers
-                      marks={marks()}
-                      window={timeWindow()}
-                      roundTrip={roundTrip()}
-                      scrub={scrub()}
-                    />
                     <div
                       class="pointer-events-none absolute inset-y-2"
                       style={{
@@ -656,11 +653,10 @@ export default function NetworkWaterfall() {
                           >
                             {(duration) => (
                               <span
-                                class="absolute inset-y-0"
+                                class={`wf-${span.phase} absolute inset-y-0`}
                                 style={{
                                   left: `${percentIn(span.start, timeWindow())}%`,
                                   width: `${percentIn(span.start + duration(), timeWindow()) - percentIn(span.start, timeWindow())}%`,
-                                  "background-color": PHASE_COLOR[span.phase],
                                 }}
                               />
                             )}
@@ -672,6 +668,17 @@ export default function NetworkWaterfall() {
                 </div>
               )}
             </For>
+          </div>
+          <div
+            class="pointer-events-none absolute top-14 right-0 bottom-0 left-[5.75rem] sm:left-[10.5rem]"
+            aria-hidden="true"
+          >
+            <Markers
+              marks={marks()}
+              window={timeWindow()}
+              roundTrip={roundTrip()}
+              scrub={scrub()}
+            />
           </div>
           <Show when={visible().length === 0}>
             <div class="px-3 py-6 text-center font-mono text-xs text-muted">
@@ -864,8 +871,7 @@ function Tooltip(props: { row: ScheduledRequest }) {
           {(span) => (
             <div class="flex items-center gap-2">
               <span
-                class="inline-block size-2 shrink-0 rounded-sm"
-                style={{ "background-color": PHASE_COLOR[span.phase] }}
+                class={`wf-${span.phase} inline-block size-2 shrink-0 rounded-sm`}
               />
               <span class="w-16 text-paper/80">{span.label}</span>
               <span class="ml-auto tabular-nums">
@@ -889,9 +895,9 @@ function Detail(props: { row: ScheduledRequest }) {
           {(span) => (
             <Show when={span.duration > 0}>
               <span
+                class={`wf-${span.phase}`}
                 style={{
-                  width: `${(span.duration / total()) * 100}%`,
-                  "background-color": PHASE_COLOR[span.phase],
+                  width: `${Math.round((span.duration / total()) * 10000) / 100}%`,
                 }}
               />
             </Show>

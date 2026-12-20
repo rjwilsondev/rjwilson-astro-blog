@@ -14,6 +14,11 @@ const variableLatin = {
 // https://astro.build/config
 export default defineConfig({
   site: "https://rjwilson.dev",
+  // One response paints the first screen. The shared sheet is about 18 KB
+  // raw, over Vite's inline limit, so the default leaves it render-blocking.
+  build: {
+    inlineStylesheets: "always",
+  },
   integrations: [
     // Expressive Code before MDX so fenced blocks in `.md` and `.mdx` both
     // get the same themes. Solid registers the island renderer for MDX.
