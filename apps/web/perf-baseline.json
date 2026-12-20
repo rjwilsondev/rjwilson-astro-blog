@@ -1,0 +1,30 @@
+{
+  "brotliQuality": 4,
+  "pages": {
+    "/": {
+      "bytes": 7389
+    },
+    "/404": {
+      "bytes": 7159
+    },
+    "/about": {
+      "bytes": 7184
+    },
+    "/blog": {
+      "bytes": 7884
+    },
+    "/blog/welcome-to-my-blog": {
+      "bytes": 11091,
+      "beforeArticle": 9370
+    },
+    "/contact": {
+      "bytes": 7217
+    },
+    "/projects": {
+      "bytes": 7156
+    },
+    "/resume": {
+      "bytes": 7971
+    }
+  }
+}

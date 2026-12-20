@@ -15,8 +15,8 @@ const description =
     <meta name="description" content={description} />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="canonical" href={new URL("/resume", Astro.site)} />
-    <Font cssVariable="--font-geist" preload />
-    <Font cssVariable="--font-fraunces" preload />
+    <Font cssVariable="--font-geist" preload={[{ style: "normal" }]} />
+    <Font cssVariable="--font-fraunces" preload={[{ style: "normal" }]} />
     <style is:global>
       @page {
         size: letter;

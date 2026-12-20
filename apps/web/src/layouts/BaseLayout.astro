@@ -41,8 +41,8 @@ const imageUrl = new URL(imagePath, Astro.site);
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="viewport" content="width=device-width" />
     <title>{documentTitle}</title>
-    <Font cssVariable="--font-geist" preload />
-    <Font cssVariable="--font-fraunces" preload />
+    <Font cssVariable="--font-geist" preload={[{ style: "normal" }]} />
+    <Font cssVariable="--font-fraunces" preload={[{ style: "normal" }]} />
     <Font cssVariable="--font-geist-mono" />
     <link rel="canonical" href={canonical} />
     <link
