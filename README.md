@@ -40,6 +40,7 @@ Run these from the repo root. Turborepo runs the matching script in each workspa
 | `npm run typecheck`        | `astro check` plus `tsc` for the API and shared package                |
 | `npm run lint`             | `tsc --noEmit` for the API and shared package                          |
 | `npm run check:migrations` | Check D1 migration names and reserved ranges                           |
+| `npm run check:budget`     | Check built page bytes against the budget                              |
 | `npm run format:check`     | Prettier check once, from the root                                     |
 | `npm run deploy`           | Build, then deploy `apps/web/dist` to Pages project `rjwilsondev-blog` |
 

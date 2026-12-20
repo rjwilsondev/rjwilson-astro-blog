@@ -41,6 +41,7 @@ jobs:
           git fetch origin "${{ github.base_ref || 'main' }}" --depth=1
           npm run check:migrations -w @rjwilson/api -- --against "origin/${{ github.base_ref || 'main' }}"
       - run: npm run build
+      - run: npm run check:budget
       - run: npm run format:check
 
   deploy:

@@ -7,6 +7,7 @@
   ],
   "scripts": {
     "build": "turbo run build",
+    "check:budget": "turbo run check:budget",
     "test": "turbo run test",
     "typecheck": "turbo run typecheck",
     "lint": "turbo run lint",

@@ -9,8 +9,9 @@
     "build": "astro check && astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "test": "node --test src/lib/*.test.ts",
-    "typecheck": "astro check"
+    "test": "node --test src/lib/*.test.ts scripts/check-budget.test.mjs",
+    "typecheck": "astro check",
+    "check:budget": "node scripts/check-budget.mjs"
   },
   "engines": {
     "node": ">=22.23.4"

@@ -1,0 +1,6 @@
+# Hashed build assets. Do not add a site-wide Cache-Control rule:
+# Pages joins every rule that matches a file, and a second
+# Cache-Control would conflict with this one. HTML stays on
+# Pages' default (max-age=0, must-revalidate).
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
