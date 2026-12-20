@@ -35,6 +35,18 @@ export default defineConfig({
   ],
   vite: {
     plugins: [tailwindcss()],
+    build: {
+      rollupOptions: {
+        // The shared barrel re-exports Zod schemas. Those modules have no
+        // side effects, so the reaction script can keep the visitor helper
+        // and drop the schema code.
+        treeshake: {
+          moduleSideEffects(id) {
+            return !id.includes("/packages/shared/");
+          },
+        },
+      },
+    },
   },
   fonts: [
     {
