@@ -1,0 +1,447 @@
+---
+import {
+  COMMENTS_OFF_MESSAGE,
+  commentsConfigFromEnv,
+} from "../lib/comments";
+
+interface Props {
+  postSlug: string;
+}
+
+const { postSlug } = Astro.props;
+const env = import.meta.env as ImportMetaEnv & {
+  PUBLIC_API_BASE_URL?: string;
+  PUBLIC_TURNSTILE_SITE_KEY?: string;
+};
+const config = commentsConfigFromEnv({
+  apiBase: env.PUBLIC_API_BASE_URL,
+  siteKey: env.PUBLIC_TURNSTILE_SITE_KEY,
+});
+---
+
+<section class="mt-14 border-t border-muted/30 pt-8" aria-labelledby="comments-heading">
+  <h2 id="comments-heading" class="mb-2 text-3xl">Comments</h2>
+  {
+    config.enabled && config.apiBase ? (
+      <div
+        data-comments-root
+        data-post-slug={postSlug}
+        data-api-base={config.apiBase}
+        data-site-key={config.siteKey ?? ""}
+      >
+        <p class="mb-4 text-sm text-muted" data-comments-summary>
+          Loading comments…
+        </p>
+        <div data-comments-list class="divide-y divide-muted/30"></div>
+        <button
+          type="button"
+          data-comments-more
+          hidden
+          class="mt-4 cursor-pointer text-sm text-accent underline-offset-4 hover:underline"
+        >
+          Load more comments
+        </button>
+
+        {
+          config.siteKey ? (
+            <form data-comments-form class="mt-8 grid gap-3" novalidate>
+              <p class="text-sm text-muted" data-replying hidden></p>
+              <div class="grid gap-1">
+                <label class="text-sm text-muted" for={`comment-name-${postSlug}`}>
+                  Name
+                </label>
+                <input
+                  id={`comment-name-${postSlug}`}
+                  name="authorName"
+                  type="text"
+                  required
+                  maxlength="80"
+                  autocomplete="nickname"
+                  class="w-full rounded-md border border-muted/40 bg-paper px-3 py-2 text-ink"
+                />
+              </div>
+              <div class="grid gap-1">
+                <label class="text-sm text-muted" for={`comment-email-${postSlug}`}>
+                  Email <span class="text-muted">(optional, never shown)</span>
+                </label>
+                <input
+                  id={`comment-email-${postSlug}`}
+                  name="authorEmail"
+                  type="email"
+                  maxlength="254"
+                  autocomplete="email"
+                  class="w-full rounded-md border border-muted/40 bg-paper px-3 py-2 text-ink"
+                />
+              </div>
+              <div class="grid gap-1">
+                <label class="text-sm text-muted" for={`comment-body-${postSlug}`}>
+                  Comment
+                </label>
+                <textarea
+                  id={`comment-body-${postSlug}`}
+                  name="body"
+                  required
+                  maxlength="5000"
+                  rows="5"
+                  class="w-full rounded-md border border-muted/40 bg-paper px-3 py-2 text-ink"
+                />
+              </div>
+              <div class="absolute -left-[10000px] h-px w-px overflow-hidden" aria-hidden="true">
+                <label>
+                  Company
+                  <input
+                    type="text"
+                    name="honeypot"
+                    tabindex="-1"
+                    autocomplete="off"
+                    data-honeypot
+                  />
+                </label>
+              </div>
+              <div data-turnstile></div>
+              <p class="text-sm text-muted">
+                Your name is published with the comment. Email stays private and is only there if I need to reply.
+                I store a salted visitor hash, not your IP address. Nothing appears publicly until I approve it.
+                Bold, italic, code, and up to two links are fine.
+              </p>
+              <div class="flex flex-wrap items-center gap-3">
+                <button
+                  type="submit"
+                  class="cursor-pointer rounded-md bg-ink px-3 py-2 text-paper"
+                >
+                  Post comment
+                </button>
+                <button
+                  type="button"
+                  data-cancel-reply
+                  hidden
+                  class="cursor-pointer text-sm text-muted underline-offset-4 hover:underline"
+                >
+                  Cancel reply
+                </button>
+              </div>
+              <p data-comments-status class="text-sm text-muted" role="status"></p>
+            </form>
+          ) : (
+            <p class="mt-6 text-sm text-muted">
+              Reading comments is on. Posting stays off until bot verification is configured for this build.
+            </p>
+          )
+        }
+      </div>
+    ) : (
+      <p class="text-muted">{COMMENTS_OFF_MESSAGE}</p>
+    )
+  }
+</section>
+
+<script>
+  import {
+    COMMENTS_LOAD_ERROR,
+    PENDING_MODERATION_MESSAGE,
+    VISITOR_ID_HEADER,
+    VISITOR_ID_STORAGE_KEY,
+    buildCommentRequest,
+    commentErrorMessage,
+    formatCommentDate,
+    parseCommentPage,
+    parseCreatedComment,
+    readErrorCode,
+    sanitizeCommentHtml,
+    threadComments,
+    type CommentView,
+  } from "../lib/comments";
+
+  type TurnstileApi = {
+    render: (element: HTMLElement, options: Record<string, unknown>) => string;
+    getResponse: (widgetId: string) => string | undefined;
+    reset: (widgetId: string) => void;
+  };
+
+  const loadedComments = new WeakMap<HTMLElement, CommentView[]>();
+  let turnstilePromise: Promise<void> | null = null;
+
+  document.addEventListener("astro:page-load", () => {
+    const root = document.querySelector("[data-comments-root]");
+    if (!(root instanceof HTMLElement)) return;
+    if (root.dataset.bound === "true") return;
+    root.dataset.bound = "true";
+    const apiBase = root.dataset.apiBase ?? "";
+    const slug = root.dataset.postSlug ?? "";
+    if (!apiBase || !slug) return;
+
+    const start = () => {
+      void loadPage(root, null);
+    };
+    if (!("IntersectionObserver" in window)) {
+      start();
+    } else {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((entry) => entry.isIntersecting)) return;
+          observer.disconnect();
+          start();
+        },
+        { rootMargin: "200px" },
+      );
+      observer.observe(root);
+    }
+
+    const more = root.querySelector("[data-comments-more]");
+    if (more instanceof HTMLButtonElement) {
+      more.addEventListener("click", () => {
+        const cursor = more.dataset.cursor;
+        if (!cursor) return;
+        more.disabled = true;
+        void loadPage(root, cursor).finally(() => {
+          more.disabled = false;
+        });
+      });
+    }
+
+    const form = root.querySelector("[data-comments-form]");
+    if (form instanceof HTMLFormElement) {
+      void mountTurnstile(root);
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        void submitComment(root, form);
+      });
+      const cancel = form.querySelector("[data-cancel-reply]");
+      if (cancel instanceof HTMLButtonElement) {
+        cancel.addEventListener("click", () => setReply(form, null, null));
+      }
+    }
+
+    root.addEventListener("click", (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) return;
+      const button = target.closest("[data-reply-id]");
+      if (!(button instanceof HTMLButtonElement) || !formBelongs(root, form)) return;
+      if (!(form instanceof HTMLFormElement)) return;
+      setReply(form, button.dataset.replyId ?? null, button.dataset.replyName ?? null);
+      form.querySelector("textarea")?.focus();
+    });
+  });
+
+  function formBelongs(root: HTMLElement, form: Element | null): form is HTMLFormElement {
+    return form instanceof HTMLFormElement && root.contains(form);
+  }
+
+  async function loadPage(root: HTMLElement, cursor: string | null): Promise<void> {
+    const summary = root.querySelector("[data-comments-summary]");
+    const apiBase = root.dataset.apiBase ?? "";
+    const slug = root.dataset.postSlug ?? "";
+    const url = new URL(
+      `${apiBase}/api/v1/posts/${encodeURIComponent(slug)}/comments`,
+    );
+    url.searchParams.set("limit", "20");
+    if (cursor) url.searchParams.set("cursor", cursor);
+    try {
+      const response = await fetch(url, {
+        headers: { accept: "application/json" },
+      });
+      if (!response.ok) throw new Error("load failed");
+      const page = parseCommentPage(await response.json());
+      if (!page) throw new Error("bad payload");
+      const previous = cursor ? (loadedComments.get(root) ?? []) : [];
+      const items = cursor ? [...previous, ...page.items] : page.items;
+      loadedComments.set(root, items);
+      renderComments(root, items);
+      const more = root.querySelector("[data-comments-more]");
+      if (more instanceof HTMLButtonElement) {
+        if (page.nextCursor) {
+          more.hidden = false;
+          more.dataset.cursor = page.nextCursor;
+        } else {
+          more.hidden = true;
+          delete more.dataset.cursor;
+        }
+      }
+      if (summary instanceof HTMLElement) {
+        const empty = items.length === 0;
+        summary.hidden = !empty;
+        summary.textContent = empty ? "No comments yet. Be the first." : "";
+      }
+    } catch {
+      if (summary && !cursor) summary.textContent = COMMENTS_LOAD_ERROR;
+    }
+  }
+
+  function renderComments(root: HTMLElement, items: readonly CommentView[]): void {
+    const list = root.querySelector("[data-comments-list]");
+    if (!(list instanceof HTMLElement)) return;
+    list.replaceChildren();
+    for (const comment of threadComments(items)) {
+      list.append(renderComment(comment, false));
+      if (comment.replies.length > 0) {
+        const replies = document.createElement("div");
+        replies.className = "ml-6 border-l border-muted/40 pl-4";
+        for (const reply of comment.replies) {
+          replies.append(renderComment(reply, true));
+        }
+        list.append(replies);
+      }
+    }
+  }
+
+  function renderComment(comment: CommentView, isReply: boolean): HTMLElement {
+    const article = document.createElement("article");
+    article.className = "py-4";
+    article.dataset.commentId = comment.id;
+
+    const header = document.createElement("div");
+    header.className = "mb-1 flex flex-wrap items-baseline gap-x-3 gap-y-1";
+    const name = document.createElement("span");
+    name.className = "font-medium";
+    name.textContent = comment.authorName;
+    const time = document.createElement("time");
+    time.className = "text-sm text-muted";
+    time.dateTime = comment.createdAt;
+    time.textContent = formatCommentDate(comment.createdAt);
+    header.append(name, time);
+
+    const body = document.createElement("div");
+    body.className = "comment-body text-ink [&_a]:underline [&_code]:font-mono [&_p]:mb-2";
+    body.innerHTML = sanitizeCommentHtml(comment.bodyHtml);
+
+    article.append(header, body);
+    if (!isReply) {
+      const reply = document.createElement("button");
+      reply.type = "button";
+      reply.className =
+        "mt-2 cursor-pointer text-sm text-accent underline-offset-4 hover:underline";
+      reply.dataset.replyId = comment.id;
+      reply.dataset.replyName = comment.authorName;
+      reply.textContent = "Reply";
+      article.append(reply);
+    }
+    return article;
+  }
+
+  function setReply(
+    form: HTMLFormElement,
+    parentId: string | null,
+    authorName: string | null,
+  ): void {
+    if (parentId) form.dataset.parentId = parentId;
+    else delete form.dataset.parentId;
+    const note = form.querySelector("[data-replying]");
+    const cancel = form.querySelector("[data-cancel-reply]");
+    if (note instanceof HTMLElement) {
+      note.hidden = !parentId;
+      note.textContent = authorName ? `Replying to ${authorName}` : "";
+    }
+    if (cancel instanceof HTMLElement) cancel.hidden = !parentId;
+  }
+
+  async function mountTurnstile(root: HTMLElement): Promise<void> {
+    const siteKey = root.dataset.siteKey ?? "";
+    const slot = root.querySelector("[data-turnstile]");
+    if (!siteKey || !(slot instanceof HTMLElement) || slot.dataset.widgetId) return;
+    try {
+      await loadTurnstile();
+      const api = turnstile();
+      if (!api) return;
+      const widgetId = api.render(slot, {
+        sitekey: siteKey,
+        theme: document.documentElement.classList.contains("dark") ? "dark" : "light",
+      });
+      slot.dataset.widgetId = widgetId;
+    } catch {
+      setStatus(root, "Bot verification could not be loaded. Refresh the page and try again.");
+    }
+  }
+
+  function loadTurnstile(): Promise<void> {
+    if (turnstile()) return Promise.resolve();
+    turnstilePromise ??= new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      script.async = true;
+      script.onload = () => resolve();
+      script.onerror = () => reject(new Error("turnstile"));
+      document.head.append(script);
+    });
+    return turnstilePromise;
+  }
+
+  function turnstile(): TurnstileApi | null {
+    const api = (window as Window & { turnstile?: TurnstileApi }).turnstile;
+    return api ?? null;
+  }
+
+  async function submitComment(root: HTMLElement, form: HTMLFormElement): Promise<void> {
+    const submit = form.querySelector("[type=submit]");
+    if (submit instanceof HTMLButtonElement) submit.disabled = true;
+    setStatus(root, "");
+    try {
+      const data = new FormData(form);
+      const slot = root.querySelector("[data-turnstile]");
+      const widgetId = slot instanceof HTMLElement ? slot.dataset.widgetId : undefined;
+      const token = widgetId ? (turnstile()?.getResponse(widgetId) ?? "") : "";
+      const request = buildCommentRequest({
+        authorName: String(data.get("authorName") ?? ""),
+        authorEmail: String(data.get("authorEmail") ?? ""),
+        body: String(data.get("body") ?? ""),
+        parentId: form.dataset.parentId ?? null,
+        honeypot: String(data.get("honeypot") ?? ""),
+        turnstileToken: token,
+      });
+      if (!request.ok) {
+        setStatus(root, request.message);
+        return;
+      }
+      const apiBase = root.dataset.apiBase ?? "";
+      const slug = root.dataset.postSlug ?? "";
+      const response = await fetch(
+        `${apiBase}/api/v1/posts/${encodeURIComponent(slug)}/comments`,
+        {
+          method: "POST",
+          headers: {
+            accept: "application/json",
+            "content-type": "application/json",
+            [VISITOR_ID_HEADER]: visitorId(),
+          },
+          body: JSON.stringify(request.body),
+        },
+      );
+      const payload: unknown = await response.json().catch(() => null);
+      if (!response.ok) {
+        setStatus(root, commentErrorMessage(response.status, readErrorCode(payload)));
+        if (widgetId) turnstile()?.reset(widgetId);
+        return;
+      }
+      const created = parseCreatedComment(payload);
+      if (!created || created.status !== "pending") {
+        setStatus(root, PENDING_MODERATION_MESSAGE);
+      } else {
+        setStatus(root, PENDING_MODERATION_MESSAGE);
+      }
+      const textarea = form.querySelector("textarea");
+      if (textarea instanceof HTMLTextAreaElement) textarea.value = "";
+      setReply(form, null, null);
+      if (widgetId) turnstile()?.reset(widgetId);
+    } catch {
+      setStatus(root, "The comment could not be posted. Try again in a moment.");
+    } finally {
+      if (submit instanceof HTMLButtonElement) submit.disabled = false;
+    }
+  }
+
+  function setStatus(root: HTMLElement, message: string): void {
+    const status = root.querySelector("[data-comments-status]");
+    if (status instanceof HTMLElement) status.textContent = message;
+  }
+
+  function visitorId(): string {
+    try {
+      const existing = localStorage.getItem(VISITOR_ID_STORAGE_KEY);
+      if (existing && /^[0-9a-f-]{36}$/i.test(existing)) return existing;
+      const created = crypto.randomUUID();
+      localStorage.setItem(VISITOR_ID_STORAGE_KEY, created);
+      return created;
+    } catch {
+      return crypto.randomUUID();
+    }
+  }
+</script>
