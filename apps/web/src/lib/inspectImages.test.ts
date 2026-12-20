@@ -147,7 +147,7 @@ describe("checkPage", () => {
         sizes: COLUMN_SIZES,
         loading: "eager",
         fetchpriority: "high",
-        style: lqip,
+        style: `${lqip};width:min(100%,calc(600px * 1920 / 1525));aspect-ratio:1920 / 1525`,
       },
       [400, 800, 1200, 1600],
     );
@@ -159,12 +159,32 @@ describe("checkPage", () => {
         sizes: COLUMN_SIZES,
         loading: "lazy",
         decoding: "async",
-        style: "background-color:#112233",
+        style: "background-color:#112233;aspect-ratio:800 / 600",
       },
       [400, 800, 1200],
     );
     const html = `${cover}<article class="post max-w-4xl">${body}</article>`;
     assert.deepEqual(checkPage(html, "post"), []);
+  });
+
+  it("rejects a cover whose width stays automatic", () => {
+    const cover = picture(
+      {
+        alt: "swan",
+        width: "1920",
+        height: "1525",
+        sizes: COLUMN_SIZES,
+        loading: "eager",
+        fetchpriority: "high",
+        style: lqip,
+      },
+      [400, 800, 1200, 1600],
+    );
+    const problems = checkPage(
+      `${cover}<article class="post max-w-4xl"></article>`,
+      "post",
+    );
+    assert.ok(problems.some((problem) => problem.includes("definite width")));
   });
 
   it("flags a cover file that is larger than the measured size", () => {

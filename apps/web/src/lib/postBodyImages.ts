@@ -1,5 +1,6 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import sharp from "sharp";
 import { columnSizes, imageSlots, sourceHasToc } from "./imageSlots.ts";
 import {
   placeholderForFile,
@@ -37,12 +38,19 @@ export function bodyImageProperties(
   placeholder: ImagePlaceholder,
   sourceFormat: SourceFormat,
   hasToc = false,
+  size?: { width: number; height: number },
 ): { widths: number[] | string; sizes: string; style: string } {
   const widths = [...imageSlots.body.widths];
+  const ratio =
+    size && size.width > 0 && size.height > 0
+      ? `;aspect-ratio:${size.width} / ${size.height}`
+      : "";
   return {
     widths: sourceFormat === "mdx" ? widths.join(" ") : widths,
     sizes: columnSizes(hasToc),
-    style: placeholderStyle(placeholder, false),
+    // Width stays with the width attribute. Setting width:auto here would
+    // collapse the image to 0×0 until the file loads, the same way the cover did.
+    style: `${placeholderStyle(placeholder, false)}${ratio}`,
   };
 }
 
@@ -77,10 +85,14 @@ async function applyBodyImage(
   );
   const placeholder = await placeholderForFile(absolute);
   const format: SourceFormat = ctx.sourceFormat === "mdx" ? "mdx" : "markdown";
+  const metadata = await sharp(absolute).metadata();
   const properties = bodyImageProperties(
     placeholder,
     format,
     sourceHasToc(ctx.source),
+    metadata.width && metadata.height
+      ? { width: metadata.width, height: metadata.height }
+      : undefined,
   );
 
   ctx.setProperty(node, "widths", properties.widths);

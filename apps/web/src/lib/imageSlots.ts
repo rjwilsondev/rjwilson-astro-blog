@@ -16,6 +16,9 @@ export const LIST_PRIORITY_COUNT = 2;
 /** Card thumbnails are `h-72` (288px) tall. Width follows the image aspect. */
 export const CARD_IMAGE_HEIGHT = 288;
 
+/** Post covers keep their own aspect ratio and stop growing at this height. */
+export const COVER_MAX_HEIGHT_PX = 600;
+
 /**
  * Column width below `lg`: `px-3` on each side, so `100vw - 24px`.
  * From `lg` up, a post with no table of contents is `lg:max-w-3xl` (768px).
@@ -80,6 +83,46 @@ export function cardSizes(width: number, height: number): string {
     throw new RangeError("cardSizes needs a positive image width and height");
   }
   return `${Math.round(CARD_IMAGE_HEIGHT * (width / height))}px`;
+}
+
+function assertPositiveSize(
+  width: number,
+  height: number,
+  label: string,
+): void {
+  if (width <= 0 || height <= 0) {
+    throw new RangeError(`${label} needs a positive image width and height`);
+  }
+}
+
+/**
+ * Reserve the cover box before the file has an intrinsic size.
+ *
+ * `width: auto; height: auto` leaves both axes indefinite. The width and
+ * height attributes then do not produce a used size, so the image is 0×0
+ * until the file loads and the article jumps. A definite width, capped so
+ * the used height stays at most 600px, keeps the photo's aspect ratio and
+ * still lets the box shrink when that cap binds.
+ */
+export function coverSizeStyle(width: number, height: number): string {
+  assertPositiveSize(width, height, "coverSizeStyle");
+  return (
+    `width:min(100%,calc(${COVER_MAX_HEIGHT_PX}px * ${width} / ${height}))` +
+    `;max-width:100%;height:auto;max-height:${COVER_MAX_HEIGHT_PX}px` +
+    `;aspect-ratio:${width} / ${height}`
+  );
+}
+
+/**
+ * Keep the card box on the source aspect ratio before and after the file loads.
+ * Height stays 288px. Width follows that ratio, and shrinks on a narrow card.
+ */
+export function cardSizeStyle(width: number, height: number): string {
+  assertPositiveSize(width, height, "cardSizeStyle");
+  return (
+    `width:min(100%,calc(${CARD_IMAGE_HEIGHT}px * ${width} / ${height}))` +
+    `;max-width:100%;height:auto;aspect-ratio:${width} / ${height}`
+  );
 }
 
 export function slotSizes(
