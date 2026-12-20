@@ -6,21 +6,25 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "astro check && astro build && node scripts/check-built-images.ts",
+    "build": "astro check && astro build && node ./scripts/check-islands.mjs && node scripts/check-built-images.ts",
     "preview": "astro preview",
     "astro": "astro",
-    "test": "node --test src/lib/*.test.ts scripts/check-budget.test.mjs",
-    "check:budget": "node scripts/check-budget.mjs"
+    "check:islands": "node ./scripts/check-islands.mjs",
+    "check:budget": "node scripts/check-budget.mjs",
+    "test": "node --test src/lib/*.test.ts scripts/check-budget.test.mjs src/components/interactive/network-waterfall/*.test.ts"
   },
   "engines": {
     "node": ">=22.23.4"
   },
   "dependencies": {
+    "@astrojs/mdx": "^8.1.6",
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.7",
+    "@astrojs/solid-js": "^7.1.6",
     "astro": "^7.4.14",
     "astro-expressive-code": "^0.44.4",
-    "sharp": "0.35.6"
+    "sharp": "0.35.6",
+    "solid-js": "^1.9.21"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

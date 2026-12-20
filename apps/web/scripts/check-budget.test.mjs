@@ -11,6 +11,7 @@ import {
   brotliSize,
   evaluate,
   isBlogPost,
+  isDemo,
   measureHtml,
   routeFromRelative,
 } from "./check-budget.mjs";
@@ -54,6 +55,19 @@ describe("check-budget", () => {
     );
     assert.equal(isBlogPost("/blog"), false);
     assert.equal(isBlogPost("/blog/welcome-to-my-blog"), true);
+    assert.equal(isDemo("/demos/network-waterfall"), true);
+    assert.equal(isDemo("/about"), false);
+  });
+
+  it("measures an unlisted demo without applying the page budget", () => {
+    const demo = measureHtml(
+      "/demos/network-waterfall",
+      `<p>${fat(20_000)}</p>`,
+    );
+    assert.equal(demo.kind, "demo");
+    assert.ok(demo.bytes > PAGE_BUDGET);
+    const result = evaluate([demo], baselineFor([demo]));
+    assert.deepEqual(result.failures, []);
   });
 
   it("fails a non-post page over 14,000 B and passes one under it", () => {
