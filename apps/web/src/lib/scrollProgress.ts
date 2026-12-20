@@ -40,6 +40,18 @@ export function scrollProgress(
   return { value, percent: Math.round(value * 100) };
 }
 
+/**
+ * Stroke offset for a progress ring.
+ * `0` progress leaves the ring empty. `1` closes it.
+ */
+export function ringOffset(progress: number, circumference: number): number {
+  if (!Number.isFinite(progress) || !Number.isFinite(circumference)) {
+    return circumference;
+  }
+  if (circumference <= 0) return 0;
+  return circumference * (1 - clamp(progress, 0, 1));
+}
+
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }

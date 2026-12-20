@@ -3,7 +3,7 @@ const { post, headings = [] } = Astro.props;
 import BaseLayout from "./BaseLayout.astro";
 import PostByline from "../components/PostByline.astro";
 import PostCover from "../components/PostCover.astro";
-import ScrollProgress from "../components/ScrollProgress.astro";
+import BackToTop from "../components/BackToTop.astro";
 import ShareLinks from "../components/ShareLinks.astro";
 import TableOfContents from "../components/TableOfContents.astro";
 import { addHeadingAnchors } from "../lib/headingAnchors";
@@ -37,10 +37,10 @@ const jsonLd = JSON.stringify({
   ogType="article"
 >
   <script is:inline type="application/ld+json" set:html={jsonLd} />
-  <ScrollProgress target="[data-reading-root]" label="Reading progress" />
+  <BackToTop target="[data-reading-root]" label="Reading progress" />
   <div
     class:list={[
-      "mx-auto px-3 lg:px-0",
+      "mx-auto px-3 pb-24 lg:px-0",
       toc.length > 0 ? "lg:max-w-none" : "lg:max-w-3xl",
     ]}
     data-reading-root

@@ -33,7 +33,7 @@ const { items, variant } = Astro.props;
   items.length > 0 && variant === "sidebar" && (
     <nav
       aria-label="Table of contents"
-      class="sticky top-8 hidden max-h-[calc(100vh-4rem)] overflow-y-auto border-l border-muted/40 pl-4 lg:block"
+      class="sticky top-8 hidden max-h-[calc(100vh-7rem)] overflow-y-auto border-l border-muted/40 pl-4 lg:block"
     >
       <p class="mb-3 font-serif text-ink">On this page</p>
       <TocList items={items} />
