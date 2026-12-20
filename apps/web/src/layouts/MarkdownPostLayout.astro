@@ -49,6 +49,7 @@ const jsonLd = JSON.stringify({
       minutes={estimate.minutes}
       words={estimate.words}
       transitionName={`post-${post.id}-author`}
+      slug={post.id}
     />
     {
       post.data.tags.length > 0 && (

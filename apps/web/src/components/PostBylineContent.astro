@@ -1,5 +1,6 @@
 ---
 import ReadingTime from "./ReadingTime.astro";
+import ViewCounter from "./ViewCounter.astro";
 import { formatPubDate, pubDateTime } from "../lib/formatPubDate";
 
 interface Props {
@@ -9,9 +10,12 @@ interface Props {
   source?: string;
   minutes?: number;
   words?: number;
+  /** Blog collection id. Set on the post page so the byline can show views. */
+  slug?: string;
 }
 
-const { author, pubDate, draft = false, source, minutes, words } = Astro.props;
+const { author, pubDate, draft = false, source, minutes, words, slug } =
+  Astro.props;
 
 const reading = {
   ...(source !== undefined ? { source } : {}),
@@ -23,6 +27,7 @@ const reading = {
 <span class="font-normal">{author}</span>
 <time datetime={pubDateTime(pubDate)}>{formatPubDate(pubDate)}</time>
 <ReadingTime {...reading} separator />
+{slug && <ViewCounter slug={slug} />}
 {
   draft && <span class="ml-2 text-sm uppercase tracking-wide">Draft</span>
 }

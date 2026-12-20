@@ -17,6 +17,7 @@
     "node": ">=22.23.4"
   },
   "dependencies": {
+    "@rjwilson/shared": "*",
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.7",
     "astro": "^7.4.14",
