@@ -37,6 +37,13 @@ export interface ContactSubmissionRepository {
     status: EmailStatus,
     error: string | null,
   ): Promise<boolean>;
+  /**
+   * Oldest submissions whose notification email is still pending or failed
+   * with a retryable error. Permanent delivery failures stay out of the queue.
+   */
+  listEmailQueue(limit: number): Promise<ContactSubmission[]>;
+  /** Deletes rows with `createdAt` strictly before this ISO timestamp. */
+  deleteCreatedBefore(createdBefore: string): Promise<number>;
 }
 
 export interface ReactionRepository {
