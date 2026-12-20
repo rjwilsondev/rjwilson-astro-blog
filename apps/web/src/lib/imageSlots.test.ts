@@ -1,0 +1,54 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import {
+  cardSizes,
+  COLUMN_SIZES,
+  columnSizes,
+  imageSlots,
+  listImagePriority,
+  slotSizes,
+  sourceHasToc,
+  TOC_COLUMN_SIZES,
+} from "./imageSlots.ts";
+
+describe("imageSlots", () => {
+  it("uses the column sizes for the cover and post body", () => {
+    assert.equal(imageSlots.cover.sizes, COLUMN_SIZES);
+    assert.equal(imageSlots.body.sizes, COLUMN_SIZES);
+    assert.equal(columnSizes(false), COLUMN_SIZES);
+    assert.equal(columnSizes(true), TOC_COLUMN_SIZES);
+    assert.equal(sourceHasToc("## What I've accomplished\n"), true);
+    assert.equal(sourceHasToc("Just a paragraph.\n"), false);
+    assert.deepEqual(imageSlots.cover.widths, [400, 800, 1200, 1600]);
+    assert.deepEqual(imageSlots.body.widths, [400, 800, 1200]);
+    assert.deepEqual(imageSlots.portrait.widths, [144, 288]);
+    assert.equal(imageSlots.portrait.sizes, "144px");
+    assert.deepEqual(imageSlots.card.widths, [400, 800, 1200]);
+  });
+
+  it("sizes a card from its aspect ratio at 288px tall", () => {
+    // swans.jpg is 1920×1525. 288 × 1920/1525 rounds to 363.
+    assert.equal(cardSizes(1920, 1525), "363px");
+    assert.equal(slotSizes("card", { width: 1920, height: 1525 }), "363px");
+    assert.equal(slotSizes("portrait", { width: 399, height: 378 }), "144px");
+  });
+
+  it("rejects a card image with no pixels", () => {
+    assert.throws(() => cardSizes(0, 100), RangeError);
+  });
+
+  it("marks the first two list images priority and only the first high", () => {
+    assert.deepEqual(listImagePriority(0), {
+      priority: true,
+      highPriority: true,
+    });
+    assert.deepEqual(listImagePriority(1), {
+      priority: true,
+      highPriority: false,
+    });
+    assert.deepEqual(listImagePriority(2), {
+      priority: false,
+      highPriority: false,
+    });
+  });
+});

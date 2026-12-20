@@ -2,7 +2,7 @@
 import PostByline from "./PostByline.astro";
 import PostCover from "./PostCover.astro";
 
-const { post } = Astro.props;
+const { post, priority = false, highPriority = false } = Astro.props;
 ---
 
 <article class="border border-muted p-4">
@@ -24,6 +24,9 @@ const { post } = Astro.props;
         src={post.data.cover}
         alt={post.data.imageAlt ?? ""}
         transitionName={`post-${post.id}-img`}
+        slot="card"
+        priority={priority}
+        highPriority={highPriority}
         class="mx-auto h-72 w-auto"
       />
     )
