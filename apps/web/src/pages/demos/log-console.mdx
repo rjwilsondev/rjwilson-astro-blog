@@ -1,0 +1,22 @@
+---
+layout: ../../layouts/DemoLayout.astro
+pageTitle: Logging console
+description: A Solid island that plays back edge and API logs.
+robots: "noindex, nofollow"
+---
+
+import LogConsole from "../../components/interactive/log-console/LogConsole.tsx";
+
+This page is an unlisted demo. It is not a blog post: it stays out of the index, the sitemap, and the RSS feed.
+
+The console plays a scripted edge and API log. Normal traffic is a page view with a cache hit. Retry storm is two clients hammering a worker that resets the connection. DB timeout cascade is a slug query that fails and comes back as a 504. Play streams the rest of the script. Step and Burst move one or five lines. Speed is 0.5x, 1x, or 2x. Reduced motion keeps the opening snapshot still, and Play finishes that script in one step.
+
+Structured, JSON, and logfmt show the same filtered lines. Level pills, service chips, and the search box narrow the stream. Regex accepts `/pattern/` and leaves the lines in place when the pattern does not compile. A trace badge keeps every service that shared the request.
+
+```astro title="log-console.mdx"
+import LogConsole from "../../components/interactive/log-console/LogConsole.tsx";
+
+<LogConsole client:visible />
+```
+
+<LogConsole client:visible />
