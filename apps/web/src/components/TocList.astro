@@ -1,0 +1,38 @@
+---
+import { headingHref, type TocItem } from "../lib/toc";
+
+interface Props {
+  items: TocItem[];
+}
+
+const { items } = Astro.props;
+---
+
+<ol class="m-0 flex list-none flex-col gap-1 p-0 text-sm leading-snug">
+  {
+    items.map((item) => (
+      <li>
+        <a
+          href={headingHref(item.slug)}
+          class="text-muted no-underline hover:text-accent hover:underline"
+        >
+          {item.text}
+        </a>
+        {item.children.length > 0 && (
+          <ol class="mt-1 ml-3 flex list-none flex-col gap-1 border-l border-muted/40 pl-3">
+            {item.children.map((child) => (
+              <li>
+                <a
+                  href={headingHref(child.slug)}
+                  class="text-muted no-underline hover:text-accent hover:underline"
+                >
+                  {child.text}
+                </a>
+              </li>
+            ))}
+          </ol>
+        )}
+      </li>
+    ))
+  }
+</ol>

@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Waterfall utilities ship only with the demo layout, not the shared sheet. */
+@source not "../components/interactive";
 
 /* The theme toggle sets `.dark` on <html>. Without this, `dark:` follows the OS. */
 @custom-variant dark (&:where(.dark, .dark *));

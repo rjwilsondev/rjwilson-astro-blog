@@ -1,0 +1,42 @@
+---
+import TocList from "./TocList.astro";
+import type { TocItem } from "../lib/toc";
+
+interface Props {
+  items: TocItem[];
+  /** `inline` collapses under the byline. `sidebar` sticks beside the article. */
+  variant: "inline" | "sidebar";
+}
+
+const { items, variant } = Astro.props;
+---
+
+{
+  items.length > 0 && variant === "inline" && (
+    <nav aria-label="Table of contents" class="mb-5 lg:hidden">
+      <details class="group rounded-md border border-muted/40 bg-muted/10">
+        <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-3 font-serif text-ink [&::-webkit-details-marker]:hidden">
+          On this page
+          <span
+            aria-hidden="true"
+            class="inline-block size-2 shrink-0 rotate-45 border-r border-b border-current transition-transform duration-150 group-open:-rotate-[135deg] motion-reduce:transition-none"
+          />
+        </summary>
+        <div class="border-t border-muted/40 px-3 py-2">
+          <TocList items={items} />
+        </div>
+      </details>
+    </nav>
+  )
+}
+{
+  items.length > 0 && variant === "sidebar" && (
+    <nav
+      aria-label="Table of contents"
+      class="sticky top-8 hidden max-h-[calc(100vh-7rem)] overflow-y-auto border-l border-muted/40 pl-4 lg:block"
+    >
+      <p class="mb-3 font-serif text-ink">On this page</p>
+      <TocList items={items} />
+    </nav>
+  )
+}

@@ -4,6 +4,8 @@ import sitemap from "@astrojs/sitemap";
 import solidJs from "@astrojs/solid-js";
 import tailwindcss from "@tailwindcss/vite";
 import expressiveCode from "astro-expressive-code";
+import { satteri } from "@astrojs/markdown-satteri";
+import { postBodyImagePlugin } from "./src/lib/postBodyImages.ts";
 
 const variableLatin = {
   weights: ["100 900"],
@@ -39,6 +41,21 @@ export default defineConfig({
       filter: (page) => !page.includes("/404") && !page.includes("/demos/"),
     }),
   ],
+  image: {
+    // WebP 80 and AVIF 50 match the sizes measured for the image HLD.
+    // A per-image `quality` would override both, so the formats stay here.
+    service: {
+      config: {
+        webp: { quality: 80 },
+        avif: { quality: 50 },
+      },
+    },
+  },
+  markdown: {
+    processor: satteri({
+      hastPlugins: [postBodyImagePlugin()],
+    }),
+  },
   vite: {
     plugins: [tailwindcss()],
   },

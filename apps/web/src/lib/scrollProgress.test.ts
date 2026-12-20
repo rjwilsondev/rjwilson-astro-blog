@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { scrollProgress } from "./scrollProgress.ts";
+import { ringOffset, scrollProgress } from "./scrollProgress.ts";
 
 const span = { top: 200, height: 1000, viewport: 400 };
 
@@ -33,5 +33,20 @@ describe("scrollProgress", () => {
     });
     assert.equal(progress.value, null);
     assert.equal(progress.percent, 0);
+  });
+});
+
+describe("ringOffset", () => {
+  it("empties the ring at the start and closes it at the end", () => {
+    assert.equal(ringOffset(0, 120), 120);
+    assert.equal(ringOffset(0.5, 120), 60);
+    assert.equal(ringOffset(1, 120), 0);
+  });
+
+  it("clamps progress and ignores a broken measurement", () => {
+    assert.equal(ringOffset(-1, 120), 120);
+    assert.equal(ringOffset(2, 120), 0);
+    assert.equal(ringOffset(Number.NaN, 120), 120);
+    assert.equal(ringOffset(0.5, 0), 0);
   });
 });

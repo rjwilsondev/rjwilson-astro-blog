@@ -2,6 +2,7 @@
 import PageSection from "../../components/PageSection.astro";
 import PostPreview from "../../components/PostPreview.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { listImagePriority } from "../../lib/imageSlots";
 import { getBlogPosts } from "../../lib/posts";
 
 const allPosts = await getBlogPosts();
@@ -12,11 +13,18 @@ const pageTitle = "My Astro Learning Blog";
   <PageSection title="Recent Posts">
     <ul class="mx-auto max-w-xl space-y-3">
       {
-        allPosts.map((post) => (
-          <li>
-            <PostPreview post={post} />
-          </li>
-        ))
+        allPosts.map((post, index) => {
+          const loading = listImagePriority(index);
+          return (
+            <li>
+              <PostPreview
+                post={post}
+                priority={loading.priority}
+                highPriority={loading.highPriority}
+              />
+            </li>
+          );
+        })
       }
     </ul>
   </PageSection>
