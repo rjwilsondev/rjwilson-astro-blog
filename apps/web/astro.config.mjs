@@ -14,6 +14,11 @@ const variableLatin = {
 // https://astro.build/config
 export default defineConfig({
   site: "https://rjwilson.dev",
+  // One response paints the first screen. The shared sheet is about 18 KB
+  // raw, over Vite's inline limit, so the default leaves it render-blocking.
+  build: {
+    inlineStylesheets: "always",
+  },
   integrations: [
     expressiveCode({
       // Light is the base theme. `.dark` on <html> selects the dark theme.

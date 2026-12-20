@@ -1,6 +1,6 @@
 import {
-  COLUMN_SIZES,
   LIST_PRIORITY_COUNT,
+  isColumnSizes,
   measuredCoverBytes,
 } from "./imageSlots.ts";
 
@@ -322,8 +322,8 @@ function checkPost(html: string, problems: string[]): void {
     if (cover.attrs.fetchpriority !== "high") {
       problems.push("cover should be fetchpriority=high");
     }
-    if (cover.attrs.sizes !== COLUMN_SIZES) {
-      problems.push(`cover sizes should be ${COLUMN_SIZES}`);
+    if (!isColumnSizes(cover.attrs.sizes)) {
+      problems.push("cover sizes should match the article column");
     }
     expectWidths(cover, [400, 800, 1200, 1600], problems, "cover");
     if (!styleHasLqip(cover.attrs.style)) {
@@ -337,7 +337,7 @@ function checkPost(html: string, problems: string[]): void {
     if (img.attrs.fetchpriority === "high") {
       problems.push("post body image should not be fetchpriority=high");
     }
-    if (img.attrs.sizes !== COLUMN_SIZES) {
+    if (!isColumnSizes(img.attrs.sizes)) {
       problems.push("post body image should use the column sizes");
     }
     expectWidths(img, [400, 800, 1200], problems, "body image");
@@ -392,7 +392,7 @@ export function coverByteProblems(
   const problems: string[] = [];
   const cover = pictures.find(
     (picture) =>
-      picture.img.attrs.sizes === COLUMN_SIZES &&
+      isColumnSizes(picture.img.attrs.sizes) &&
       picture.img.attrs.fetchpriority === "high",
   );
   if (!cover) return problems;

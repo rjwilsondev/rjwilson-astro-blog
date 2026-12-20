@@ -6,7 +6,7 @@
  *
  * `image.layout` stays unset. Astro's `constrained` layout writes
  * `sizes="(min-width: <source width>px) <source width>px, 100vw"`, which
- * follows the file (1920px for the swan cover) instead of the 768px column.
+ * follows the file (1920px for the swan cover) instead of the article column.
  * Components pass `widths` and `sizes` themselves, with `layout="none"`.
  */
 
@@ -16,8 +16,27 @@ export const LIST_PRIORITY_COUNT = 2;
 /** Card thumbnails are `h-72` (288px) tall. Width follows the image aspect. */
 export const CARD_IMAGE_HEIGHT = 288;
 
-/** Column width: `px-3` below `lg` (1024px), `lg:max-w-3xl` (768px) above it. */
+/**
+ * Column width below `lg`: `px-3` on each side, so `100vw - 24px`.
+ * From `lg` up, a post with no table of contents is `lg:max-w-3xl` (768px).
+ * A post with a table of contents fills `md:max-w-4xl` (896px) and gives
+ * 12.5rem to the sidebar plus a 2.5rem gap, which leaves 656px.
+ */
 export const COLUMN_SIZES = "(min-width: 1024px) 768px, calc(100vw - 24px)";
+export const TOC_COLUMN_SIZES = "(min-width: 1024px) 656px, calc(100vw - 24px)";
+
+export function columnSizes(hasToc: boolean): string {
+  return hasToc ? TOC_COLUMN_SIZES : COLUMN_SIZES;
+}
+
+/** True when the post source has an h2 or h3, which is when the TOC renders. */
+export function sourceHasToc(source: string): boolean {
+  return /^#{2,3}\s+\S/m.test(source);
+}
+
+export function isColumnSizes(sizes: string | undefined): boolean {
+  return sizes === COLUMN_SIZES || sizes === TOC_COLUMN_SIZES;
+}
 
 export const IMAGE_FORMATS = ["avif", "webp"] as const;
 

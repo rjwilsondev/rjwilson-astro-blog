@@ -1,0 +1,263 @@
+---
+interface Props {
+  /** CSS selector for the element progress is measured against. */
+  target: string;
+  /** Accessible name for the progressbar. */
+  label?: string;
+}
+
+const { target, label = "Reading progress" } = Astro.props;
+const radius = 19.5;
+const circumference = 2 * Math.PI * radius;
+---
+
+<button
+  type="button"
+  class="back-to-top"
+  data-back-to-top
+  data-scroll-target={target}
+  data-ring-radius={radius}
+  hidden
+  aria-label="Back to top"
+  transition:animate="none"
+>
+  <svg
+    class="back-to-top__icon"
+    width="48"
+    height="48"
+    viewBox="0 0 48 48"
+    fill="none"
+    aria-hidden="true"
+  >
+    <circle class="back-to-top__bg" cx="24" cy="24" r="23"></circle>
+    <circle
+      class="back-to-top__track"
+      cx="24"
+      cy="24"
+      r={radius}
+      stroke-width="2.5"></circle>
+    <circle
+      class="back-to-top__progress"
+      data-back-to-top-progress
+      cx="24"
+      cy="24"
+      r={radius}
+      stroke-width="2.5"
+      stroke-linecap="round"
+      transform="rotate(-90 24 24)"
+      stroke-dasharray={circumference}
+      stroke-dashoffset={circumference}></circle>
+    <path
+      class="back-to-top__arrow"
+      d="M24 33V15M16.5 22.5 24 15l7.5 7.5"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"></path>
+  </svg>
+</button>
+<div
+  class="back-to-top__status"
+  data-reading-progress
+  role="progressbar"
+  aria-label={label}
+  aria-valuemin="0"
+  aria-valuemax="100"
+  aria-valuenow="0"
+>
+</div>
+
+<script>
+  import { ringOffset, scrollProgress } from "../lib/scrollProgress";
+
+  const showAfter = 240;
+  const hideBefore = 80;
+
+  let frame = 0;
+  let listening = false;
+  let observer: ResizeObserver | undefined;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  function schedule() {
+    if (reduceMotion.matches) {
+      if (frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
+      update();
+      return;
+    }
+    if (frame) return;
+    frame = requestAnimationFrame(update);
+  }
+
+  function update() {
+    frame = 0;
+    const button = document.querySelector<HTMLButtonElement>("[data-back-to-top]");
+    if (button) paint(button);
+  }
+
+  function paint(button: HTMLButtonElement) {
+    const selector = button.dataset.scrollTarget;
+    const target = selector ? document.querySelector(selector) : null;
+    const status = document.querySelector<HTMLElement>("[data-reading-progress]");
+    const ring = button.querySelector<SVGCircleElement>(
+      "[data-back-to-top-progress]",
+    );
+    const radius = Number(button.dataset.ringRadius);
+    const circumference = 2 * Math.PI * radius;
+
+    if (!(target instanceof HTMLElement) || !ring || !Number.isFinite(radius)) {
+      button.hidden = true;
+      return;
+    }
+
+    const rect = target.getBoundingClientRect();
+    const progress = scrollProgress(window.scrollY, {
+      top: rect.top + window.scrollY,
+      height: rect.height,
+      viewport: window.innerHeight,
+    });
+
+    const value = progress.value ?? 0;
+    ring.style.strokeDasharray = String(circumference);
+    ring.style.strokeDashoffset = String(ringOffset(value, circumference));
+    status?.setAttribute("aria-valuenow", String(progress.percent));
+
+    const scrolled = window.scrollY >= showAfter;
+    const nearTop = window.scrollY < hideBefore;
+    const canTrack = progress.value !== null;
+    button.hidden = !canTrack || nearTop || (!scrolled && button.hidden);
+  }
+
+  function watch() {
+    if (typeof ResizeObserver === "undefined") return;
+
+    observer ??= new ResizeObserver(() => schedule());
+    observer.disconnect();
+    const button = document.querySelector<HTMLElement>("[data-back-to-top]");
+    const selector = button?.dataset.scrollTarget;
+    const target = selector ? document.querySelector(selector) : null;
+    if (target) observer.observe(target);
+  }
+
+  function unlisten() {
+    if (!listening) return;
+    listening = false;
+    window.removeEventListener("scroll", schedule);
+    window.removeEventListener("resize", schedule);
+    observer?.disconnect();
+    if (frame) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    }
+  }
+
+  function bindButton() {
+    const button = document.querySelector<HTMLButtonElement>("[data-back-to-top]");
+    if (!button || button.dataset.bound === "true") return;
+    button.dataset.bound = "true";
+    button.addEventListener("click", () => {
+      window.scrollTo({
+        top: 0,
+        behavior: reduceMotion.matches ? "auto" : "smooth",
+      });
+      const main = document.getElementById("main");
+      main?.focus({ preventScroll: true });
+    });
+  }
+
+  function mount() {
+    unlisten();
+    if (document.querySelector("[data-back-to-top]") === null) return;
+
+    listening = true;
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    bindButton();
+    watch();
+    update();
+  }
+
+  // This module outlives a page. ClientRouter fires `astro:page-load` on the
+  // first load and after every visit, and `astro:before-swap` before the old
+  // document is replaced. Rebinding here keeps a single scroll listener.
+  const flag = "__postBackToTop";
+  const view = window as unknown as Record<string, unknown>;
+  if (view[flag] !== true) {
+    view[flag] = true;
+    document.addEventListener("astro:page-load", mount);
+    document.addEventListener("astro:before-swap", unlisten);
+  }
+
+  mount();
+</script>
+
+<style>
+  .back-to-top {
+    position: fixed;
+    z-index: 40;
+    inset-inline-end: max(1rem, env(safe-area-inset-right, 0px));
+    bottom: max(1.25rem, env(safe-area-inset-bottom, 0px));
+    display: flex;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--color-ink);
+    cursor: pointer;
+    box-shadow: 0 1px 4px color-mix(in oklab, var(--color-ink) 16%, transparent);
+  }
+
+  .back-to-top[hidden] {
+    display: none;
+  }
+
+  .back-to-top__icon {
+    display: block;
+  }
+
+  .back-to-top__bg {
+    fill: var(--color-paper);
+  }
+
+  .back-to-top__track {
+    fill: none;
+    stroke: color-mix(in oklab, var(--color-muted) 55%, transparent);
+  }
+
+  .back-to-top__progress {
+    fill: none;
+    stroke: var(--color-accent);
+    transition: stroke-dashoffset 80ms linear;
+  }
+
+  .back-to-top__arrow {
+    fill: none;
+    stroke: currentColor;
+  }
+
+  .back-to-top__status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .back-to-top__progress {
+      transition: none;
+    }
+  }
+
+  @media print {
+    .back-to-top,
+    .back-to-top__status {
+      display: none;
+    }
+  }
+</style>

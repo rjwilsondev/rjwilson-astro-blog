@@ -3,15 +3,22 @@ import { describe, it } from "node:test";
 import {
   cardSizes,
   COLUMN_SIZES,
+  columnSizes,
   imageSlots,
   listImagePriority,
   slotSizes,
+  sourceHasToc,
+  TOC_COLUMN_SIZES,
 } from "./imageSlots.ts";
 
 describe("imageSlots", () => {
   it("uses the column sizes for the cover and post body", () => {
     assert.equal(imageSlots.cover.sizes, COLUMN_SIZES);
     assert.equal(imageSlots.body.sizes, COLUMN_SIZES);
+    assert.equal(columnSizes(false), COLUMN_SIZES);
+    assert.equal(columnSizes(true), TOC_COLUMN_SIZES);
+    assert.equal(sourceHasToc("## What I've accomplished\n"), true);
+    assert.equal(sourceHasToc("Just a paragraph.\n"), false);
     assert.deepEqual(imageSlots.cover.widths, [400, 800, 1200, 1600]);
     assert.deepEqual(imageSlots.body.widths, [400, 800, 1200]);
     assert.deepEqual(imageSlots.portrait.widths, [144, 288]);

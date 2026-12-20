@@ -1,6 +1,6 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { imageSlots } from "./imageSlots.ts";
+import { columnSizes, imageSlots, sourceHasToc } from "./imageSlots.ts";
 import {
   placeholderForFile,
   placeholderStyle,
@@ -19,6 +19,7 @@ interface ImageNode {
 
 interface ImageVisitorContext {
   fileURL?: URL;
+  source: string;
   sourceFormat: string;
   data: { astro?: AstroImageData };
   parent(node: unknown): { type?: string; tagName?: string } | undefined;
@@ -35,11 +36,12 @@ interface ImageVisitorContext {
 export function bodyImageProperties(
   placeholder: ImagePlaceholder,
   sourceFormat: SourceFormat,
+  hasToc = false,
 ): { widths: number[] | string; sizes: string; style: string } {
   const widths = [...imageSlots.body.widths];
   return {
     widths: sourceFormat === "mdx" ? widths.join(" ") : widths,
-    sizes: imageSlots.body.sizes ?? "",
+    sizes: columnSizes(hasToc),
     style: placeholderStyle(placeholder, false),
   };
 }
@@ -75,7 +77,11 @@ async function applyBodyImage(
   );
   const placeholder = await placeholderForFile(absolute);
   const format: SourceFormat = ctx.sourceFormat === "mdx" ? "mdx" : "markdown";
-  const properties = bodyImageProperties(placeholder, format);
+  const properties = bodyImageProperties(
+    placeholder,
+    format,
+    sourceHasToc(ctx.source),
+  );
 
   ctx.setProperty(node, "widths", properties.widths);
   ctx.setProperty(node, "sizes", properties.sizes);
