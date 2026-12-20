@@ -168,6 +168,16 @@ export function styleHasDominantColor(style: string | undefined): boolean {
   );
 }
 
+/** Cover CSS must size the box before the file has an intrinsic width. */
+export function coverReservesSpace(style: string | undefined): boolean {
+  if (!style) return false;
+  return (
+    /(?:^|;)\s*width:\s*min\(/.test(style) &&
+    /aspect-ratio:\s*\d+\s*\/\s*\d+/.test(style) &&
+    !/(?:^|;)\s*width:\s*auto\b/.test(style)
+  );
+}
+
 export function hasDimensions(img: ImgTag): boolean {
   if (img.attrs.width && img.attrs.height) return true;
   return /aspect-ratio\s*:/.test(img.attrs.style ?? "");
@@ -329,6 +339,11 @@ function checkPost(html: string, problems: string[]): void {
     if (!styleHasLqip(cover.attrs.style)) {
       problems.push("cover is missing the blur placeholder");
     }
+    if (!coverReservesSpace(cover.attrs.style)) {
+      problems.push(
+        "cover must reserve its box with a definite width and aspect-ratio",
+      );
+    }
   }
 
   for (const img of body) {
@@ -343,6 +358,9 @@ function checkPost(html: string, problems: string[]): void {
     expectWidths(img, [400, 800, 1200], problems, "body image");
     if (!styleHasDominantColor(img.attrs.style)) {
       problems.push("post body image should use a dominant-color background");
+    }
+    if (!/aspect-ratio:\s*\d+\s*\/\s*\d+/.test(img.attrs.style ?? "")) {
+      problems.push("post body image should set an aspect-ratio");
     }
   }
 }
