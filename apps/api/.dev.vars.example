@@ -1,0 +1,13 @@
+# Copy to apps/api/.dev.vars. That file is gitignored.
+# These are local stand-ins. Production values are set with `wrangler secret put`
+# and are not stored in this repo.
+
+TURNSTILE_SECRET_KEY=local-turnstile-secret
+VISITOR_HASH_SECRET=local-visitor-hash-secret
+RESEND_API_KEY=re_local_placeholder
+
+# Optional local admin bypass. Both must be set. Production vars stay default-deny.
+ENVIRONMENT=development
+ACCESS_DEV_BYPASS=true
+ACCESS_TEAM_DOMAIN=
+ACCESS_AUD=
