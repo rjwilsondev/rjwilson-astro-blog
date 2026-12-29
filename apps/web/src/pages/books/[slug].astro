@@ -1,0 +1,82 @@
+---
+import { getCollection, render } from "astro:content";
+import ResponsiveImage from "../../components/ResponsiveImage.astro";
+import TextLink from "../../components/TextLink.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import {
+  bookHasReview,
+  formatAuthors,
+  formatRating,
+  formatTag,
+} from "../../lib/books";
+
+export async function getStaticPaths() {
+  const books = await getCollection("books");
+  return books
+    .filter((book) => bookHasReview(book.body))
+    .map((book) => ({
+      params: { slug: book.id },
+      props: { book },
+    }));
+}
+
+const { book } = Astro.props;
+const { Content } = await render(book);
+---
+
+<BaseLayout
+  pageTitle={book.data.title}
+  description={`Review of ${book.data.title} by ${formatAuthors(book.data.author)}.`}
+  {...(book.data.cover ? { image: book.data.cover } : {})}
+  ogType="article"
+>
+  <div class="mx-auto max-w-2xl space-y-5 px-3 pb-24 lg:px-0">
+    <p class="text-sm">
+      <TextLink href="/books">Books</TextLink>
+    </p>
+    <h1 class="text-4xl">{book.data.title}</h1>
+    {
+      book.data.subtitle && (
+        <p class="text-lg text-muted">{book.data.subtitle}</p>
+      )
+    }
+    <p class="text-lg">{formatAuthors(book.data.author)}</p>
+    {
+      book.data.rating !== undefined && (
+        <p
+          class="font-mono tracking-wide"
+          aria-label={`${book.data.rating} out of 5`}
+        >
+          {formatRating(book.data.rating)}
+        </p>
+      )
+    }
+    {
+      book.data.tags.length > 0 && (
+        <ul class="flex flex-wrap gap-2">
+          {book.data.tags.map((tag) => (
+            <li class="rounded-md border border-muted/40 bg-muted/10 px-2 py-0.5 font-mono text-xs text-muted">
+              {formatTag(tag)}
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    {
+      book.data.cover && book.data.coverAlt && (
+        <ResponsiveImage
+          src={book.data.cover}
+          alt={book.data.coverAlt}
+          slot="bookCover"
+          priority
+          highPriority
+          pictureClass="w-[min(100%,200px)]"
+          class="block h-auto w-full"
+        />
+      )
+    }
+    <article class="post">
+      <Content />
+    </article>
+  </div>
+</BaseLayout>

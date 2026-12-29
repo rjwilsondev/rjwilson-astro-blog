@@ -16,6 +16,10 @@ export const LIST_PRIORITY_COUNT = 2;
 /** Card thumbnails are `h-72` (288px) tall. Width follows the image aspect. */
 export const CARD_IMAGE_HEIGHT = 288;
 
+/** Book list covers are 96 CSS px wide. Detail covers stop at 200px. */
+export const BOOK_THUMB_WIDTH = 96;
+export const BOOK_COVER_WIDTH = 200;
+
 /**
  * Column width below `lg`: `px-3` on each side, so `100vw - 24px`.
  * From `lg` up, a post with no table of contents is `lg:max-w-3xl` (768px).
@@ -40,7 +44,8 @@ export function isColumnSizes(sizes: string | undefined): boolean {
 
 export const IMAGE_FORMATS = ["avif", "webp"] as const;
 
-export type ImageSlot = "portrait" | "cover" | "card" | "body";
+export type ImageSlot =
+  "portrait" | "cover" | "card" | "body" | "book" | "bookCover";
 
 export interface SlotConfig {
   widths: readonly number[];
@@ -64,6 +69,14 @@ export const imageSlots: Record<ImageSlot, SlotConfig> = {
     widths: [400, 800, 1200],
     sizes: COLUMN_SIZES,
   },
+  book: {
+    widths: [96, 192],
+    sizes: `${BOOK_THUMB_WIDTH}px`,
+  },
+  bookCover: {
+    widths: [200, 400],
+    sizes: `${BOOK_COVER_WIDTH}px`,
+  },
 };
 
 /**
@@ -80,6 +93,34 @@ export function cardSizes(width: number, height: number): string {
     throw new RangeError("cardSizes needs a positive image width and height");
   }
   return `${Math.round(CARD_IMAGE_HEIGHT * (width / height))}px`;
+}
+
+function assertPositiveSize(
+  width: number,
+  height: number,
+  label: string,
+): void {
+  if (width <= 0 || height <= 0) {
+    throw new RangeError(`${label} needs a positive image width and height`);
+  }
+}
+
+/** Reserve a list thumbnail before the file has an intrinsic size. */
+export function bookThumbStyle(width: number, height: number): string {
+  assertPositiveSize(width, height, "bookThumbStyle");
+  return (
+    `width:${BOOK_THUMB_WIDTH}px;height:auto;` +
+    `aspect-ratio:${width} / ${height}`
+  );
+}
+
+/** Reserve a review-page cover. Width stays definite so the box cannot collapse. */
+export function bookCoverStyle(width: number, height: number): string {
+  assertPositiveSize(width, height, "bookCoverStyle");
+  return (
+    `width:min(100%,${BOOK_COVER_WIDTH}px);height:auto;` +
+    `aspect-ratio:${width} / ${height}`
+  );
 }
 
 export function slotSizes(

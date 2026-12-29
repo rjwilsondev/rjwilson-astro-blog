@@ -43,6 +43,8 @@ describe("classifyPage", () => {
     assert.equal(classifyPage("blog/index.html"), "list");
     assert.equal(classifyPage("blog/welcome-to-my-blog/index.html"), "post");
     assert.equal(classifyPage("resume/index.html"), "other");
+    assert.equal(classifyPage("books/index.html"), "books");
+    assert.equal(classifyPage("books/reviewed-book/index.html"), "book");
   });
 });
 
@@ -165,6 +167,42 @@ describe("checkPage", () => {
     );
     const html = `${cover}<article class="post max-w-4xl">${body}</article>`;
     assert.deepEqual(checkPage(html, "post"), []);
+  });
+
+  it("requires reserved book thumbnails and lazy covers below the fold", () => {
+    const thumb = (high: boolean, eager: boolean) =>
+      picture(
+        {
+          alt: "Cover of Skunk Works",
+          width: "326",
+          height: "500",
+          sizes: "96px",
+          loading: eager ? "eager" : "lazy",
+          fetchpriority: high ? "high" : "auto",
+          style: eager
+            ? `${lqip};width:96px;height:auto;aspect-ratio:326 / 500`
+            : "background-color:#aabbcc;width:96px;height:auto;aspect-ratio:326 / 500",
+        },
+        [96, 192],
+      );
+    const html = `${thumb(true, true)}${thumb(false, true)}${thumb(false, false)}`;
+    assert.deepEqual(checkPage(html, "books"), []);
+    const missing = checkPage(
+      picture(
+        {
+          alt: "Cover of Skunk Works",
+          width: "326",
+          height: "500",
+          sizes: "96px",
+          loading: "eager",
+          fetchpriority: "high",
+          style: lqip,
+        },
+        [96, 192],
+      ),
+      "books",
+    );
+    assert.ok(missing.some((problem) => problem.includes("definite width")));
   });
 
   it("flags a cover file that is larger than the measured size", () => {

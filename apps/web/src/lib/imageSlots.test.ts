@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  BOOK_COVER_WIDTH,
+  BOOK_THUMB_WIDTH,
+  bookCoverStyle,
+  bookThumbStyle,
   cardSizes,
   COLUMN_SIZES,
   columnSizes,
@@ -24,6 +28,22 @@ describe("imageSlots", () => {
     assert.deepEqual(imageSlots.portrait.widths, [144, 288]);
     assert.equal(imageSlots.portrait.sizes, "144px");
     assert.deepEqual(imageSlots.card.widths, [400, 800, 1200]);
+    assert.deepEqual(imageSlots.book.widths, [96, 192]);
+    assert.equal(imageSlots.book.sizes, `${BOOK_THUMB_WIDTH}px`);
+    assert.deepEqual(imageSlots.bookCover.widths, [200, 400]);
+    assert.equal(imageSlots.bookCover.sizes, `${BOOK_COVER_WIDTH}px`);
+  });
+
+  it("reserves book thumbnail and cover boxes", () => {
+    assert.equal(
+      bookThumbStyle(326, 500),
+      "width:96px;height:auto;aspect-ratio:326 / 500",
+    );
+    assert.equal(
+      bookCoverStyle(326, 500),
+      "width:min(100%,200px);height:auto;aspect-ratio:326 / 500",
+    );
+    assert.throws(() => bookThumbStyle(0, 500), RangeError);
   });
 
   it("sizes a card from its aspect ratio at 288px tall", () => {
