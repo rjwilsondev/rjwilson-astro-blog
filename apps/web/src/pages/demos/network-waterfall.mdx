@@ -1,0 +1,20 @@
+---
+layout: ../../layouts/DemoLayout.astro
+pageTitle: Network waterfall
+description: A draggable model of this blog loading a post, rendered as a Solid island.
+robots: "noindex, nofollow"
+---
+
+import NetworkWaterfall from "../../components/interactive/network-waterfall/NetworkWaterfall.tsx";
+
+This page is an unlisted demo. It is not a blog post: it stays out of the index, the sitemap, and the RSS feed.
+
+The chart is a model of `rjwilson.dev` loading a post. Drag a row to pan once you have zoomed in, or drag it to scrub when the whole trace fits. The handle on the time ruler walks millisecond by millisecond and highlights every request still in flight. Fiber, Fast 4G, and Slow 3G rescale the same work.
+
+```astro title="network-waterfall.mdx"
+import NetworkWaterfall from "../../components/interactive/network-waterfall/NetworkWaterfall.tsx";
+
+<NetworkWaterfall client:visible />
+```
+
+<NetworkWaterfall client:visible />

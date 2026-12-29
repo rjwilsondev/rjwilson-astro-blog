@@ -13,6 +13,7 @@ interface Props {
   image?: string | { src: string };
   ogType?: "website" | "article";
   noindex?: boolean;
+  robots?: string;
 }
 
 const {
@@ -21,6 +22,7 @@ const {
   image = defaultOgImage,
   ogType = "website",
   noindex = false,
+  robots,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -52,7 +54,13 @@ const imageUrl = new URL(imagePath, Astro.site);
       href={rssHref}
     />
     <meta name="description" content={description} />
-    {noindex && <meta name="robots" content="noindex" />}
+    {
+      robots ? (
+        <meta name="robots" content={robots} />
+      ) : (
+        noindex && <meta name="robots" content="noindex" />
+      )
+    }
     <meta property="og:title" content={pageTitle} />
     <meta property="og:site_name" content={siteName} />
     <meta property="og:description" content={description} />

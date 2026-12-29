@@ -4,7 +4,7 @@ import { z } from "astro/zod";
 import { bookSchema } from "./lib/books";
 
 const blogCollection = defineCollection({
-  loader: glob({ pattern: "**/*.md", base: "./src/data/posts" }),
+  loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/data/posts" }),
   schema: ({ image }) =>
     z
       .object({

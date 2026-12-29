@@ -42,8 +42,16 @@ export function isBlogPost(route) {
   return route.startsWith("/blog/");
 }
 
+/** Unlisted proof pages. They are measured, and they do not use the page budget. */
+export function isDemo(route) {
+  return route === "/demos" || route.startsWith("/demos/");
+}
+
 export function measureHtml(route, html) {
   const bytes = brotliSize(html);
+  if (isDemo(route)) {
+    return { route, kind: "demo", bytes };
+  }
   if (!isBlogPost(route)) {
     return { route, kind: "page", bytes };
   }
@@ -118,7 +126,7 @@ export function evaluate(measurements, baseline) {
           `${measurement.route} is ${measurement.beforeArticle} B before the article, over the ${POST_HEAD_BUDGET} B budget`,
         );
       }
-    } else if (measurement.bytes > PAGE_BUDGET) {
+    } else if (measurement.kind !== "demo" && measurement.bytes > PAGE_BUDGET) {
       failures.push(
         `${measurement.route} is ${measurement.bytes} B, over the ${PAGE_BUDGET} B budget`,
       );
@@ -175,7 +183,12 @@ function formatBytes(value) {
 
 function printReport(measurements, failures, warnings) {
   const rows = measurements.map((measurement) => {
-    const limit = measurement.kind === "post" ? POST_HEAD_BUDGET : PAGE_BUDGET;
+    const limit =
+      measurement.kind === "post"
+        ? POST_HEAD_BUDGET
+        : measurement.kind === "demo"
+          ? "—"
+          : PAGE_BUDGET;
     const guarded =
       measurement.kind === "post"
         ? measurement.beforeArticle
@@ -184,7 +197,7 @@ function printReport(measurements, failures, warnings) {
       measurement.kind === "post"
         ? measurement.beforeArticle == null ||
           measurement.beforeArticle > POST_HEAD_BUDGET
-        : measurement.bytes > PAGE_BUDGET;
+        : measurement.kind !== "demo" && measurement.bytes > PAGE_BUDGET;
     return {
       route: measurement.route,
       kind: measurement.kind,
@@ -193,7 +206,7 @@ function printReport(measurements, failures, warnings) {
         measurement.beforeArticle == null
           ? "—"
           : formatBytes(measurement.beforeArticle),
-      limit: formatBytes(limit),
+      limit: typeof limit === "number" ? formatBytes(limit) : limit,
       status: over || guarded == null ? "fail" : "ok",
     };
   });
