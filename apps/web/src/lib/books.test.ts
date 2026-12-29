@@ -193,12 +193,14 @@ describe("book reviews", () => {
       "../data/books",
     );
     const files = readdirSync(booksDir).filter((name) => name.endsWith(".md"));
-    assert.equal(files.length, 10);
+    assert.equal(files.length, 12);
+    let reading = 0;
     for (const file of files) {
-      const { body } = parseMarkdown(
-        readFileSync(join(booksDir, file), "utf8"),
-      );
+      const source = readFileSync(join(booksDir, file), "utf8");
+      const { body } = parseMarkdown(source);
       assert.equal(bookHasReview(body), false, `${file} should have no review`);
+      if (/^status:\s*reading\s*$/m.test(source)) reading += 1;
     }
+    assert.equal(reading, 3);
   });
 });

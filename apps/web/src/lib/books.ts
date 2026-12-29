@@ -32,6 +32,8 @@ const TAG_LABELS: Record<string, string> = {
   "computing-history": "Computing history",
   space: "Space",
   business: "Business",
+  systems: "Systems",
+  c: "C",
 };
 
 /**
