@@ -2,29 +2,32 @@
   "brotliQuality": 4,
   "pages": {
     "/": {
-      "bytes": 7389
+      "bytes": 9180
     },
     "/404": {
-      "bytes": 7159
+      "bytes": 8429
     },
     "/about": {
-      "bytes": 7184
+      "bytes": 8456
     },
     "/blog": {
-      "bytes": 7884
+      "bytes": 9678
     },
     "/blog/welcome-to-my-blog": {
-      "bytes": 11091,
-      "beforeArticle": 9370
+      "bytes": 13851,
+      "beforeArticle": 11882
+    },
+    "/books": {
+      "bytes": 10569
     },
     "/contact": {
-      "bytes": 7217
+      "bytes": 8488
     },
     "/projects": {
-      "bytes": 7156
+      "bytes": 8411
     },
     "/resume": {
-      "bytes": 7971
+      "bytes": 8951
     }
   }
 }

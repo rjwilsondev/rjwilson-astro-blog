@@ -1,0 +1,116 @@
+---
+import type { ImageMetadata } from "astro";
+import { getCollection } from "astro:content";
+import BookRow from "../../components/BookRow.astro";
+import PageSection from "../../components/PageSection.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import {
+  currentlyReading,
+  formatTag,
+  listedBooks,
+  readGroups,
+  type BookRecord,
+} from "../../lib/books";
+import { listImagePriority } from "../../lib/imageSlots";
+
+const entries = await getCollection("books");
+const books: BookRecord[] = entries.map((entry) => ({
+  id: entry.id,
+  title: entry.data.title,
+  subtitle: entry.data.subtitle,
+  author: entry.data.author,
+  status: entry.data.status,
+  started: entry.data.started,
+  finished: entry.data.finished,
+  rating: entry.data.rating,
+  tags: entry.data.tags,
+  cover: entry.data.cover,
+  coverAlt: entry.data.coverAlt,
+  isbn: entry.data.isbn,
+  body: entry.body,
+}));
+
+const reading = currentlyReading(books);
+const groups = readGroups(books);
+const priorityById = new Map(
+  listedBooks(books).map((book, index) => [book.id, listImagePriority(index)]),
+);
+
+function loadingFor(id: string) {
+  return (
+    priorityById.get(id) ?? {
+      priority: false,
+      highPriority: false,
+    }
+  );
+}
+
+function coverOf(book: BookRecord): ImageMetadata | undefined {
+  return book.cover as ImageMetadata | undefined;
+}
+---
+
+<BaseLayout
+  pageTitle="Books"
+  description="Books Ryan Wilson is reading and has read."
+>
+  <PageSection title="Books" class="max-w-2xl mr-auto">
+    {
+      reading.length > 0 && (
+        <section class="space-y-3">
+          <h2 class="text-2xl">Currently reading</h2>
+          <ul class="space-y-4">
+            {reading.map((book) => {
+              const loading = loadingFor(book.id);
+              return (
+                <BookRow
+                  id={book.id}
+                  title={book.title}
+                  author={book.author}
+                  rating={book.rating}
+                  cover={coverOf(book)}
+                  coverAlt={book.coverAlt}
+                  body={book.body}
+                  priority={loading.priority}
+                  highPriority={loading.highPriority}
+                />
+              );
+            })}
+          </ul>
+        </section>
+      )
+    }
+    {
+      groups.length > 0 && (
+        <section class="space-y-5">
+          <h2 class="text-2xl">Read</h2>
+          {groups.map((group) => (
+            <section class="space-y-3">
+              <h3 class="text-xl text-muted">
+                {group.tag ? formatTag(group.tag) : "Other"}
+              </h3>
+              <ul class="space-y-4">
+                {group.books.map((book) => {
+                  const loading = loadingFor(book.id);
+                  return (
+                    <BookRow
+                      id={book.id}
+                      title={book.title}
+                      author={book.author}
+                      rating={book.rating}
+                      cover={coverOf(book)}
+                      coverAlt={book.coverAlt}
+                      body={book.body}
+                      priority={loading.priority}
+                      highPriority={loading.highPriority}
+                    />
+                  );
+                })}
+              </ul>
+            </section>
+          ))}
+        </section>
+      )
+    }
+  </PageSection>
+</BaseLayout>

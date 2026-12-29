@@ -174,7 +174,7 @@ export function hasDimensions(img: ImgTag): boolean {
 }
 
 export interface PageCheck {
-  kind: "home" | "list" | "post" | "other";
+  kind: "home" | "list" | "post" | "books" | "book" | "other";
   problems: string[];
 }
 
@@ -183,6 +183,8 @@ export function classifyPage(relativePath: string): PageCheck["kind"] {
   if (normalized === "index.html") return "home";
   if (normalized === "blog/index.html") return "list";
   if (/^blog\/[^/]+\/index\.html$/.test(normalized)) return "post";
+  if (normalized === "books/index.html") return "books";
+  if (/^books\/[^/]+\/index\.html$/.test(normalized)) return "book";
   return "other";
 }
 
@@ -227,6 +229,8 @@ export function checkPage(html: string, kind: PageCheck["kind"]): string[] {
   if (kind === "home") checkHome(html, problems);
   if (kind === "list") checkList(html, problems);
   if (kind === "post") checkPost(html, problems);
+  if (kind === "books") checkBooks(html, problems);
+  if (kind === "book") checkBook(html, problems);
 
   return problems;
 }
@@ -344,6 +348,89 @@ function checkPost(html: string, problems: string[]): void {
     if (!styleHasDominantColor(img.attrs.style)) {
       problems.push("post body image should use a dominant-color background");
     }
+  }
+}
+
+function reservedBookBox(
+  style: string | undefined,
+  definiteWidth: RegExp,
+): boolean {
+  if (!style) return false;
+  return (
+    definiteWidth.test(style) && /aspect-ratio:\s*\d+\s*\/\s*\d+/.test(style)
+  );
+}
+
+function checkBooks(html: string, problems: string[]): void {
+  const imgs = parseImgs(html);
+  imgs.forEach((img, index) => {
+    if (!reservedBookBox(img.attrs.style, /(?:^|;)\s*width:\s*96px\b/)) {
+      problems.push(
+        "book thumbnail must reserve its box with a definite width and aspect-ratio",
+      );
+    }
+    if (img.attrs.sizes !== "96px") {
+      problems.push(
+        `book thumbnail sizes should be 96px, got ${img.attrs.sizes}`,
+      );
+    }
+    expectWidths(img, [96, 192], problems, "book thumbnail");
+    if (index === 0) {
+      if (img.attrs.loading === "lazy")
+        problems.push("first book cover should be eager");
+      if (img.attrs.fetchpriority !== "high") {
+        problems.push("first book cover should be fetchpriority=high");
+      }
+      if (!styleHasLqip(img.attrs.style)) {
+        problems.push("first book cover is missing the blur placeholder");
+      }
+    } else if (index < LIST_PRIORITY_COUNT) {
+      if (img.attrs.loading === "lazy")
+        problems.push("second book cover should be eager");
+      if (!styleHasLqip(img.attrs.style)) {
+        problems.push("second book cover is missing the blur placeholder");
+      }
+    } else {
+      if (img.attrs.loading !== "lazy") {
+        problems.push(`book cover ${index + 1} should be lazy`);
+      }
+      if (!styleHasDominantColor(img.attrs.style)) {
+        problems.push(
+          `book cover ${index + 1} should use a dominant-color background`,
+        );
+      }
+    }
+  });
+}
+
+function checkBook(html: string, problems: string[]): void {
+  const imgs = parseImgs(html);
+  if (imgs.length === 0) return;
+  for (const cover of imgs) {
+    if (
+      !reservedBookBox(
+        cover.attrs.style,
+        /(?:^|;)\s*width:\s*min\(100%,\s*200px\)/,
+      )
+    ) {
+      problems.push(
+        "book cover must reserve its box with a definite width and aspect-ratio",
+      );
+    }
+    if (cover.attrs.sizes !== "200px") {
+      problems.push(
+        `book cover sizes should be 200px, got ${cover.attrs.sizes}`,
+      );
+    }
+    if (cover.attrs.loading === "lazy")
+      problems.push("book cover should not be lazy");
+    if (cover.attrs.fetchpriority !== "high") {
+      problems.push("book cover should be fetchpriority=high");
+    }
+    if (!styleHasLqip(cover.attrs.style)) {
+      problems.push("book cover is missing the blur placeholder");
+    }
+    expectWidths(cover, [200, 400], problems, "book cover");
   }
 }
 
