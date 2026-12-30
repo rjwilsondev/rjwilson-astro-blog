@@ -1,47 +1,26 @@
 ---
 import type { ImageMetadata } from "astro";
+import type { Book } from "../lib/books";
 import ResponsiveImage from "./ResponsiveImage.astro";
 import TextLink from "./TextLink.astro";
-import {
-  bookHasReview,
-  bookReviewPath,
-  formatAuthors,
-  formatRating,
-} from "../lib/books";
 
 interface Props {
-  id: string;
-  title: string;
-  author: string[];
-  rating?: number | undefined;
-  cover?: ImageMetadata | undefined;
-  coverAlt?: string | undefined;
-  body?: string | undefined;
+  book: Book;
   priority?: boolean | undefined;
   highPriority?: boolean | undefined;
 }
 
-const {
-  id,
-  title,
-  author,
-  rating,
-  cover,
-  coverAlt,
-  body,
-  priority = false,
-  highPriority = false,
-} = Astro.props;
-
-const href = bookHasReview(body) ? bookReviewPath(id) : undefined;
+const { book, priority = false, highPriority = false } = Astro.props;
+const cover = book.cover as ImageMetadata | undefined;
+const href = book.hasReview() ? book.reviewPath : undefined;
 ---
 
 <li class="flex items-start gap-3">
   {
-    cover && coverAlt && (
+    cover && book.coverAlt && (
       <ResponsiveImage
         src={cover}
-        alt={coverAlt}
+        alt={book.coverAlt}
         slot="book"
         priority={priority}
         highPriority={highPriority}
@@ -52,16 +31,16 @@ const href = bookHasReview(body) ? bookReviewPath(id) : undefined;
   }
   <div class="min-w-0 pt-0.5">
     <p class="text-lg leading-snug">
-      {href ? <TextLink href={href}>{title}</TextLink> : title}
+      {href ? <TextLink href={href}>{book.title}</TextLink> : book.title}
     </p>
-    <p class="text-sm text-muted">{formatAuthors(author)}</p>
+    <p class="text-sm text-muted">{book.authorsLabel}</p>
     {
-      rating !== undefined && (
+      book.rating !== undefined && book.ratingLabel && (
         <p
           class="font-mono text-sm tracking-wide"
-          aria-label={`${rating} out of 5`}
+          aria-label={`${book.rating} out of 5`}
         >
-          {formatRating(rating)}
+          {book.ratingLabel}
         </p>
       )
     }

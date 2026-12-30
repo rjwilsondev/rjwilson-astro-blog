@@ -1,6 +1,11 @@
 import { z } from "astro/zod";
 
-export const BOOK_STATUSES = ["reading", "finished", "abandoned"] as const;
+export const BOOK_STATUSES = [
+  "want-to-read",
+  "reading",
+  "finished",
+  "abandoned",
+] as const;
 
 export type BookStatus = (typeof BOOK_STATUSES)[number];
 
@@ -20,9 +25,16 @@ export interface BookRecord {
   body?: string | undefined;
 }
 
+export type Book = BookRecord & {
+  readonly reviewPath: string;
+  readonly authorsLabel: string;
+  readonly ratingLabel?: string | undefined;
+  hasReview(): boolean;
+};
+
 export interface BookGroup {
   tag: string;
-  books: BookRecord[];
+  books: Book[];
 }
 
 const TAG_LABELS: Record<string, string> = {
@@ -61,25 +73,38 @@ export function bookSchema<Cover extends z.ZodType>(cover: Cover) {
     });
 }
 
-export function bookHasReview(body: string | undefined): boolean {
-  return (body ?? "").trim().length > 0;
-}
-
-export function bookReviewPath(id: string): string {
-  return `/books/${id}`;
-}
-
-export function booksWithReviews(books: BookRecord[]): BookRecord[] {
-  return books.filter((book) => bookHasReview(book.body));
-}
-
-export function formatAuthors(authors: string[]): string {
+function formatAuthors(authors: string[]): string {
   return authors.join(", ");
 }
 
-export function formatRating(rating: number): string {
+function formatRating(rating: number): string {
   const filled = Math.max(0, Math.min(5, Math.round(rating)));
   return `${"★".repeat(filled)}${"☆".repeat(5 - filled)}`;
+}
+
+export function bookFromRecord(record: BookRecord): Book {
+  return {
+    ...record,
+    reviewPath: `/books/${record.id}`,
+    authorsLabel: formatAuthors(record.author),
+    ratingLabel:
+      record.rating === undefined ? undefined : formatRating(record.rating),
+    hasReview() {
+      return (record.body ?? "").trim().length > 0;
+    },
+  };
+}
+
+export function bookFromEntry(entry: {
+  id: string;
+  body?: string | undefined;
+  data: Omit<BookRecord, "id" | "body">;
+}): Book {
+  return bookFromRecord({
+    id: entry.id,
+    body: entry.body,
+    ...entry.data,
+  });
 }
 
 export function formatTag(tag: string): string {
@@ -92,27 +117,30 @@ export function formatTag(tag: string): string {
     .join(" ");
 }
 
-export function currentlyReading(books: BookRecord[]): BookRecord[] {
+export function booksWithReviews(books: Book[]): Book[] {
+  return books.filter((book) => book.hasReview());
+}
+
+export function currentlyReading(books: Book[]): Book[] {
   return books
     .filter((book) => book.status === "reading")
     .sort((a, b) => a.title.localeCompare(b.title));
 }
 
-function listedAsRead(book: BookRecord): boolean {
-  if (book.status === "finished") return true;
-  return book.status === "abandoned" && bookHasReview(book.body);
+function listedAsRead(book: Book): boolean {
+  return book.status === "finished";
 }
 
-function compareReadBooks(a: BookRecord, b: BookRecord): number {
+function compareReadBooks(a: Book, b: Book): number {
   const ratingA = a.rating ?? 0;
   const ratingB = b.rating ?? 0;
   if (ratingA !== ratingB) return ratingB - ratingA;
   return a.title.localeCompare(b.title);
 }
 
-/** Finished books, plus abandoned books that have a review, grouped by first tag. */
-export function readGroups(books: BookRecord[]): BookGroup[] {
-  const groups = new Map<string, BookRecord[]>();
+/** Finished books, grouped by first tag. */
+export function readGroups(books: Book[]): BookGroup[] {
+  const groups = new Map<string, Book[]>();
   for (const book of books.filter(listedAsRead)) {
     const tag = book.tags[0] ?? "";
     const list = groups.get(tag);
@@ -132,7 +160,7 @@ export function readGroups(books: BookRecord[]): BookGroup[] {
     }));
 }
 
-export function listedBooks(books: BookRecord[]): BookRecord[] {
+export function listedBooks(books: Book[]): Book[] {
   return [
     ...currentlyReading(books),
     ...readGroups(books).flatMap((g) => g.books),

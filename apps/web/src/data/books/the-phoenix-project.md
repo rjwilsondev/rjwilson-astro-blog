@@ -1,7 +1,7 @@
 ---
 title: "The Phoenix Project"
 author: ["Gene Kim", "Kevin Behr", "George Spafford"]
-status: finished
+status: want-to-read
 tags: ["devops"]
 cover: "../../img/books/the-phoenix-project.jpg"
 coverAlt: "Cover of The Phoenix Project"
