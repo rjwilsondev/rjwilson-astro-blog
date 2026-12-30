@@ -1,34 +1,19 @@
 ---
-import type { ImageMetadata } from "astro";
 import { getCollection } from "astro:content";
 import BookRow from "../../components/BookRow.astro";
 import PageSection from "../../components/PageSection.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import {
+  bookFromEntry,
   currentlyReading,
   formatTag,
   listedBooks,
   readGroups,
-  type BookRecord,
 } from "../../lib/books";
 import { listImagePriority } from "../../lib/imageSlots";
 
 const entries = await getCollection("books");
-const books: BookRecord[] = entries.map((entry) => ({
-  id: entry.id,
-  title: entry.data.title,
-  subtitle: entry.data.subtitle,
-  author: entry.data.author,
-  status: entry.data.status,
-  started: entry.data.started,
-  finished: entry.data.finished,
-  rating: entry.data.rating,
-  tags: entry.data.tags,
-  cover: entry.data.cover,
-  coverAlt: entry.data.coverAlt,
-  isbn: entry.data.isbn,
-  body: entry.body,
-}));
+const books = entries.map(bookFromEntry);
 
 const reading = currentlyReading(books);
 const groups = readGroups(books);
@@ -43,10 +28,6 @@ function loadingFor(id: string) {
       highPriority: false,
     }
   );
-}
-
-function coverOf(book: BookRecord): ImageMetadata | undefined {
-  return book.cover as ImageMetadata | undefined;
 }
 ---
 
@@ -64,13 +45,7 @@ function coverOf(book: BookRecord): ImageMetadata | undefined {
               const loading = loadingFor(book.id);
               return (
                 <BookRow
-                  id={book.id}
-                  title={book.title}
-                  author={book.author}
-                  rating={book.rating}
-                  cover={coverOf(book)}
-                  coverAlt={book.coverAlt}
-                  body={book.body}
+                  book={book}
                   priority={loading.priority}
                   highPriority={loading.highPriority}
                 />
@@ -80,11 +55,11 @@ function coverOf(book: BookRecord): ImageMetadata | undefined {
         </section>
       )
     }
-    {
-      groups.length > 0 && (
-        <section class="space-y-5">
-          <h2 class="text-2xl">Read</h2>
-          {groups.map((group) => (
+    <section class="space-y-5">
+      <h2 class="text-2xl">Read</h2>
+      {
+        groups.length > 0 ? (
+          groups.map((group) => (
             <section class="space-y-3">
               <h3 class="text-xl text-muted">
                 {group.tag ? formatTag(group.tag) : "Other"}
@@ -94,13 +69,7 @@ function coverOf(book: BookRecord): ImageMetadata | undefined {
                   const loading = loadingFor(book.id);
                   return (
                     <BookRow
-                      id={book.id}
-                      title={book.title}
-                      author={book.author}
-                      rating={book.rating}
-                      cover={coverOf(book)}
-                      coverAlt={book.coverAlt}
-                      body={book.body}
+                      book={book}
                       priority={loading.priority}
                       highPriority={loading.highPriority}
                     />
@@ -108,9 +77,11 @@ function coverOf(book: BookRecord): ImageMetadata | undefined {
                 })}
               </ul>
             </section>
-          ))}
-        </section>
-      )
-    }
+          ))
+        ) : (
+          <p class="text-muted">None recorded so far! Will update Spring 2027</p>
+        )
+      }
+    </section>
   </PageSection>
 </BaseLayout>

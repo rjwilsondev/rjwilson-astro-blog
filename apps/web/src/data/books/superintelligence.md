@@ -2,7 +2,7 @@
 title: "Superintelligence"
 subtitle: "Paths, Dangers, Strategies"
 author: ["Nick Bostrom"]
-status: finished
+status: want-to-read
 tags: ["ai"]
 cover: "../../img/books/superintelligence.jpg"
 coverAlt: "Cover of Superintelligence"

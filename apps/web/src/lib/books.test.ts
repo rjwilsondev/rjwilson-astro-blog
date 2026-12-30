@@ -5,14 +5,13 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { z } from "astro/zod";
 import {
-  bookHasReview,
-  bookReviewPath,
+  bookFromRecord,
   bookSchema,
   booksWithReviews,
   currentlyReading,
-  formatRating,
   listedBooks,
   readGroups,
+  type Book,
   type BookRecord,
 } from "./books.ts";
 
@@ -27,13 +26,13 @@ const validBook = {
 
 function book(
   partial: Partial<BookRecord> & Pick<BookRecord, "id" | "title">,
-): BookRecord {
-  return {
+): Book {
+  return bookFromRecord({
     author: ["Author"],
     status: "finished",
     tags: [],
     ...partial,
-  };
+  });
 }
 
 function parseMarkdown(source: string): { body: string } {
@@ -80,7 +79,7 @@ describe("bookSchema", () => {
 });
 
 describe("book lists", () => {
-  const catalog: BookRecord[] = [
+  const catalog: Book[] = [
     book({
       id: "skunk-works",
       title: "Skunk Works",
@@ -128,6 +127,12 @@ describe("book lists", () => {
       tags: ["ai"],
       body: "Stopped halfway.",
     }),
+    book({
+      id: "want-to-read-book",
+      title: "Want to Read",
+      status: "want-to-read",
+      tags: ["ai"],
+    }),
   ];
 
   it("puts currently reading books first, then read groups by tag and rating", () => {
@@ -141,7 +146,6 @@ describe("book lists", () => {
         ids: group.books.map((entry) => entry.id),
       })),
       [
-        { tag: "ai", ids: ["abandoned-review"] },
         { tag: "computing-history", ids: ["chip-war", "hackers", "unix"] },
         { tag: "databases", ids: ["ddia", "database-internals"] },
       ],
@@ -150,7 +154,6 @@ describe("book lists", () => {
       listedBooks(catalog).map((entry) => entry.id),
       [
         "skunk-works",
-        "abandoned-review",
         "chip-war",
         "hackers",
         "unix",
@@ -161,8 +164,14 @@ describe("book lists", () => {
   });
 
   it("renders ratings as filled and empty stars", () => {
-    assert.equal(formatRating(4), "★★★★☆");
-    assert.equal(formatRating(1), "★☆☆☆☆");
+    assert.equal(
+      book({ id: "four", title: "Four", rating: 4 }).ratingLabel,
+      "★★★★☆",
+    );
+    assert.equal(
+      book({ id: "one", title: "One", rating: 1 }).ratingLabel,
+      "★☆☆☆☆",
+    );
   });
 });
 
@@ -173,7 +182,6 @@ describe("book reviews", () => {
       "fixtures/reviewed-book.md",
     );
     const { body } = parseMarkdown(readFileSync(fixturePath, "utf8"));
-    assert.equal(bookHasReview(body), true);
 
     const fixture = book({
       id: "reviewed-book",
@@ -181,9 +189,8 @@ describe("book reviews", () => {
       body,
       tags: ["computing-history"],
     });
-    const paths = booksWithReviews([fixture]).map((entry) =>
-      bookReviewPath(entry.id),
-    );
+    assert.equal(fixture.hasReview(), true);
+    const paths = booksWithReviews([fixture]).map((entry) => entry.reviewPath);
     assert.deepEqual(paths, ["/books/reviewed-book"]);
   });
 
@@ -195,12 +202,25 @@ describe("book reviews", () => {
     const files = readdirSync(booksDir).filter((name) => name.endsWith(".md"));
     assert.equal(files.length, 12);
     let reading = 0;
+    let wantToRead = 0;
     for (const file of files) {
       const source = readFileSync(join(booksDir, file), "utf8");
       const { body } = parseMarkdown(source);
-      assert.equal(bookHasReview(body), false, `${file} should have no review`);
+      const seedBook = book({ id: file, title: file, body });
+      assert.equal(
+        seedBook.hasReview(),
+        false,
+        `${file} should have no review`,
+      );
       if (/^status:\s*reading\s*$/m.test(source)) reading += 1;
+      if (/^status:\s*want-to-read\s*$/m.test(source)) wantToRead += 1;
+      assert.equal(
+        /^status:\s*finished\s*$/m.test(source),
+        false,
+        `${file} should not be marked finished`,
+      );
     }
     assert.equal(reading, 3);
+    assert.equal(wantToRead, 9);
   });
 });

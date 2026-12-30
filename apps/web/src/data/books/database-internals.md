@@ -1,7 +1,7 @@
 ---
 title: "Database Internals"
 author: ["Alex Petrov"]
-status: finished
+status: want-to-read
 tags: ["databases"]
 cover: "../../img/books/database-internals.jpg"
 coverAlt: "Cover of Database Internals"
