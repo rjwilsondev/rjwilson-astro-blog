@@ -1,4 +1,4 @@
-import { readdir, readFile, writeFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -17,14 +17,9 @@ if (files.length === 0) {
   process.exit(1);
 }
 
-/** The license banner is repeated on every page and counts against the post budget. */
-const TAILWIND_BANNER =
-  /\/\*! tailwindcss v[\d.]+ \| MIT License \| https:\/\/tailwindcss\.com \*\//g;
-
 let failed = false;
 for (const file of files) {
-  const html = (await readFile(file, "utf8")).replace(TAILWIND_BANNER, "");
-  await writeFile(file, html);
+  const html = await readFile(file, "utf8");
   const relative = path.relative(dist, file);
   const kind = classifyPage(relative);
   const problems = checkPage(html, kind);
