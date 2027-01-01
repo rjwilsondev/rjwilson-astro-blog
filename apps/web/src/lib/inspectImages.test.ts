@@ -149,7 +149,7 @@ describe("checkPage", () => {
         sizes: COLUMN_SIZES,
         loading: "eager",
         fetchpriority: "high",
-        style: `${lqip};width:min(100%,calc(600px * 1920 / 1525));aspect-ratio:1920 / 1525`,
+        style: `${lqip};width:min(100%,calc(600px*1920/1525));aspect-ratio:1920/1525`,
       },
       [400, 800, 1200, 1600],
     );

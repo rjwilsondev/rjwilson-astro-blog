@@ -49,7 +49,7 @@ export function bodyImageProperties(
     widths: sourceFormat === "mdx" ? widths.join(" ") : widths,
     sizes: columnSizes(hasToc),
     // Width stays with the width attribute. Setting width:auto here would
-    // collapse the image to 0×0 until the file loads, the same way the cover did.
+    // shrink the image to 0×0 until the file loads, the same way the cover did.
     style: `${placeholderStyle(placeholder, false)}${ratio}`,
   };
 }

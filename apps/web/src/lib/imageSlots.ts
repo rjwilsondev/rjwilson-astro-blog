@@ -120,9 +120,8 @@ function assertPositiveSize(
 export function coverSizeStyle(width: number, height: number): string {
   assertPositiveSize(width, height, "coverSizeStyle");
   return (
-    `width:min(100%,calc(${COVER_MAX_HEIGHT_PX}px * ${width} / ${height}))` +
-    `;max-width:100%;height:auto;max-height:${COVER_MAX_HEIGHT_PX}px` +
-    `;aspect-ratio:${width} / ${height}`
+    `width:min(100%,calc(${COVER_MAX_HEIGHT_PX}px*${width}/${height}))` +
+    `;aspect-ratio:${width}/${height}`
   );
 }
 
@@ -147,7 +146,7 @@ export function bookThumbStyle(width: number, height: number): string {
   );
 }
 
-/** Reserve a review-page cover. Width stays definite so the box cannot collapse. */
+/** Reserve a review-page cover. Width stays definite so the box keeps its size. */
 export function bookCoverStyle(width: number, height: number): string {
   assertPositiveSize(width, height, "bookCoverStyle");
   return (

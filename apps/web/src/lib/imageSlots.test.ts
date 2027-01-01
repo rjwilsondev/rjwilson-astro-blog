@@ -61,9 +61,8 @@ describe("imageSlots", () => {
 
   it("gives the cover a definite width that respects the 600px height cap", () => {
     const style = coverSizeStyle(1920, 1525);
-    assert.match(style, /width:min\(100%,calc\(600px \* 1920 \/ 1525\)\)/);
-    assert.match(style, /aspect-ratio:1920 \/ 1525/);
-    assert.match(style, /max-height:600px/);
+    assert.match(style, /width:min\(100%,calc\(600px\*1920\/1525\)\)/);
+    assert.match(style, /aspect-ratio:1920\/1525/);
     assert.doesNotMatch(style, /width:auto/);
     assert.throws(() => coverSizeStyle(0, 1525), RangeError);
   });
