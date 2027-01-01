@@ -16,6 +16,9 @@ export const LIST_PRIORITY_COUNT = 2;
 /** Card thumbnails are `h-72` (288px) tall. Width follows the image aspect. */
 export const CARD_IMAGE_HEIGHT = 288;
 
+/** Post covers keep their own aspect ratio and stop growing at this height. */
+export const COVER_MAX_HEIGHT_PX = 600;
+
 /** Book list covers are 96 CSS px wide. Detail covers stop at 200px. */
 export const BOOK_THUMB_WIDTH = 96;
 export const BOOK_COVER_WIDTH = 200;
@@ -105,6 +108,35 @@ function assertPositiveSize(
   }
 }
 
+/**
+ * Reserve the cover box before the file has an intrinsic size.
+ *
+ * `width: auto; height: auto` leaves both axes indefinite. The width and
+ * height attributes then do not produce a used size, so the image is 0×0
+ * until the file loads and the article jumps. A definite width, capped so
+ * the used height stays at most 600px, keeps the photo's aspect ratio and
+ * still lets the box shrink when that cap binds.
+ */
+export function coverSizeStyle(width: number, height: number): string {
+  assertPositiveSize(width, height, "coverSizeStyle");
+  return (
+    `width:min(100%,calc(${COVER_MAX_HEIGHT_PX}px*${width}/${height}))` +
+    `;aspect-ratio:${width}/${height}`
+  );
+}
+
+/**
+ * Keep the card box on the source aspect ratio before and after the file loads.
+ * Height stays 288px. Width follows that ratio, and shrinks on a narrow card.
+ */
+export function cardSizeStyle(width: number, height: number): string {
+  assertPositiveSize(width, height, "cardSizeStyle");
+  return (
+    `width:min(100%,calc(${CARD_IMAGE_HEIGHT}px * ${width} / ${height}))` +
+    `;max-width:100%;height:auto;aspect-ratio:${width} / ${height}`
+  );
+}
+
 /** Reserve a list thumbnail before the file has an intrinsic size. */
 export function bookThumbStyle(width: number, height: number): string {
   assertPositiveSize(width, height, "bookThumbStyle");
@@ -114,7 +146,7 @@ export function bookThumbStyle(width: number, height: number): string {
   );
 }
 
-/** Reserve a review-page cover. Width stays definite so the box cannot collapse. */
+/** Reserve a review-page cover. Width stays definite so the box keeps its size. */
 export function bookCoverStyle(width: number, height: number): string {
   assertPositiveSize(width, height, "bookCoverStyle");
   return (

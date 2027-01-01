@@ -5,9 +5,11 @@ import {
   BOOK_THUMB_WIDTH,
   bookCoverStyle,
   bookThumbStyle,
+  cardSizeStyle,
   cardSizes,
   COLUMN_SIZES,
   columnSizes,
+  coverSizeStyle,
   imageSlots,
   listImagePriority,
   slotSizes,
@@ -55,6 +57,21 @@ describe("imageSlots", () => {
 
   it("rejects a card image with no pixels", () => {
     assert.throws(() => cardSizes(0, 100), RangeError);
+  });
+
+  it("gives the cover a definite width that respects the 600px height cap", () => {
+    const style = coverSizeStyle(1920, 1525);
+    assert.match(style, /width:min\(100%,calc\(600px\*1920\/1525\)\)/);
+    assert.match(style, /aspect-ratio:1920\/1525/);
+    assert.doesNotMatch(style, /width:auto/);
+    assert.throws(() => coverSizeStyle(0, 1525), RangeError);
+  });
+
+  it("gives a card a definite width from its aspect ratio", () => {
+    const style = cardSizeStyle(1920, 1525);
+    assert.match(style, /width:min\(100%,calc\(288px \* 1920 \/ 1525\)\)/);
+    assert.match(style, /aspect-ratio:1920 \/ 1525/);
+    assert.throws(() => cardSizeStyle(1920, 0), RangeError);
   });
 
   it("marks the first two list images priority and only the first high", () => {

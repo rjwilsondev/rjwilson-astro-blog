@@ -64,35 +64,7 @@ const imageUrl = new URL(imagePath, Astro.site);
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={imageUrl} />
     <script is:inline>
-      (() => {
-        const storageKey = "theme";
-
-        const getTheme = () => {
-          const stored = localStorage.getItem(storageKey);
-          if (stored === "dark" || stored === "light") return stored;
-          return window.matchMedia("(prefers-color-scheme: dark)").matches
-            ? "dark"
-            : "light";
-        };
-
-        const applyTheme = (root, theme) => {
-          root.classList.remove("light");
-          root.classList.toggle("dark", theme === "dark");
-        };
-
-        const theme = getTheme();
-        applyTheme(document.documentElement, theme);
-        localStorage.setItem(storageKey, theme);
-
-        if (window.__themeSwapBound) return;
-        window.__themeSwapBound = true;
-
-        document.addEventListener("astro:before-swap", (event) => {
-          const nextTheme =
-            localStorage.getItem(storageKey) === "dark" ? "dark" : "light";
-          applyTheme(event.newDocument.documentElement, nextTheme);
-        });
-      })();
+      (()=>{const k="theme";const g=()=>{const s=localStorage.getItem(k);if(s==="dark"||s==="light")return s;return matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"};const a=(r,t)=>{r.classList.remove("light");r.classList.toggle("dark",t==="dark")};const t=g();a(document.documentElement,t);localStorage.setItem(k,t);if(window.__themeSwapBound)return;window.__themeSwapBound=true;document.addEventListener("astro:before-swap",e=>{a(e.newDocument.documentElement,localStorage.getItem(k)==="dark"?"dark":"light")})})();
     </script>
     <ClientRouter  fallback="none" />
   </head>

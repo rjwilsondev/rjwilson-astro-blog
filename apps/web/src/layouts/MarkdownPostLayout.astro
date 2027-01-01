@@ -20,7 +20,7 @@ const jsonLd = JSON.stringify({
   "@type": "BlogPosting",
   headline: post.data.title,
   description: post.data.description,
-  datePublished: post.data.pubDate.toISOString(),
+  datePublished: post.data.pubDate.toISOString().slice(0, 10),
   ...(estimate.words > 0 ? { wordCount: estimate.words } : {}),
   ...(estimate.minutes > 0 ? { timeRequired: estimate.duration } : {}),
   url: canonical,
@@ -87,7 +87,7 @@ const jsonLd = JSON.stringify({
               priority
               highPriority
               pictureClass="mb-3 w-full"
-              class="mx-auto block h-auto max-h-[600px] w-auto max-w-full object-contain"
+              class="mx-auto block h-auto max-h-[600px] max-w-full object-contain"
               sizes={columnSizes(toc.length > 0)}
             />
           )

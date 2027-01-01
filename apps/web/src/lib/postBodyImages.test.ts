@@ -23,6 +23,15 @@ describe("bodyImageProperties", () => {
     assert.equal(markdown.sizes, COLUMN_SIZES);
     assert.equal(markdown.style, `background-color:${placeholder.color}`);
     assert.doesNotMatch(markdown.style, /svg/);
+    const reserved = bodyImageProperties(placeholder, "markdown", false, {
+      width: 399,
+      height: 378,
+    });
+    assert.equal(
+      reserved.style,
+      `background-color:${placeholder.color};aspect-ratio:399 / 378`,
+    );
+    assert.doesNotMatch(reserved.style, /width:\s*auto/);
   });
 });
 
@@ -57,7 +66,10 @@ describe("postBodyImagePlugin", () => {
     const image = markers[0];
     assert.deepEqual(image.widths, [400, 800, 1200]);
     assert.equal(image.sizes, COLUMN_SIZES);
-    assert.match(image.style, /^background-color:#[0-9a-f]{6}$/);
+    assert.match(
+      image.style,
+      /^background-color:#[0-9a-f]{6};aspect-ratio:399 \/ 378$/,
+    );
     assert.equal(path.resolve(path.dirname(postFile), image.src), portrait);
     assert.match(rendered.code, /not a photo/);
   });

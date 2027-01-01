@@ -5,6 +5,8 @@ import {
   IMAGE_FORMATS,
   bookCoverStyle,
   bookThumbStyle,
+  cardSizeStyle,
+  coverSizeStyle,
   imageSlots,
   slotSizes,
   type ImageSlot,
@@ -42,11 +44,15 @@ const placeholder = await placeholderForImage(src);
 const sizes = sizesOverride ?? slotSizes(slot, src);
 const pictureClassName = ["block", pictureClass].filter(Boolean).join(" ");
 const reservedSize =
-  slot === "book"
-    ? bookThumbStyle(src.width, src.height)
-    : slot === "bookCover"
-      ? bookCoverStyle(src.width, src.height)
-      : "";
+  slot === "cover"
+    ? coverSizeStyle(src.width, src.height)
+    : slot === "card"
+      ? cardSizeStyle(src.width, src.height)
+      : slot === "book"
+        ? bookThumbStyle(src.width, src.height)
+        : slot === "bookCover"
+          ? bookCoverStyle(src.width, src.height)
+          : "";
 const style = [placeholderStyle(placeholder, eager), reservedSize]
   .filter(Boolean)
   .join(";");
