@@ -19,6 +19,10 @@ export const CARD_IMAGE_HEIGHT = 288;
 /** Post covers keep their own aspect ratio and stop growing at this height. */
 export const COVER_MAX_HEIGHT_PX = 600;
 
+/** Book list covers are 96 CSS px wide. Detail covers stop at 200px. */
+export const BOOK_THUMB_WIDTH = 96;
+export const BOOK_COVER_WIDTH = 200;
+
 /**
  * Column width below `lg`: `px-3` on each side, so `100vw - 24px`.
  * From `lg` up, a post with no table of contents is `lg:max-w-3xl` (768px).
@@ -43,7 +47,8 @@ export function isColumnSizes(sizes: string | undefined): boolean {
 
 export const IMAGE_FORMATS = ["avif", "webp"] as const;
 
-export type ImageSlot = "portrait" | "cover" | "card" | "body";
+export type ImageSlot =
+  "portrait" | "cover" | "card" | "body" | "book" | "bookCover";
 
 export interface SlotConfig {
   widths: readonly number[];
@@ -66,6 +71,14 @@ export const imageSlots: Record<ImageSlot, SlotConfig> = {
   body: {
     widths: [400, 800, 1200],
     sizes: COLUMN_SIZES,
+  },
+  book: {
+    widths: [96, 192],
+    sizes: `${BOOK_THUMB_WIDTH}px`,
+  },
+  bookCover: {
+    widths: [200, 400],
+    sizes: `${BOOK_COVER_WIDTH}px`,
   },
 };
 
@@ -122,6 +135,24 @@ export function cardSizeStyle(width: number, height: number): string {
   return (
     `width:min(100%,calc(${CARD_IMAGE_HEIGHT}px * ${width} / ${height}))` +
     `;max-width:100%;height:auto;aspect-ratio:${width} / ${height}`
+  );
+}
+
+/** Reserve a list thumbnail before the file has an intrinsic size. */
+export function bookThumbStyle(width: number, height: number): string {
+  assertPositiveSize(width, height, "bookThumbStyle");
+  return (
+    `width:${BOOK_THUMB_WIDTH}px;height:auto;` +
+    `aspect-ratio:${width} / ${height}`
+  );
+}
+
+/** Reserve a review-page cover. Width stays definite so the box cannot collapse. */
+export function bookCoverStyle(width: number, height: number): string {
+  assertPositiveSize(width, height, "bookCoverStyle");
+  return (
+    `width:min(100%,${BOOK_COVER_WIDTH}px);height:auto;` +
+    `aspect-ratio:${width} / ${height}`
   );
 }
 

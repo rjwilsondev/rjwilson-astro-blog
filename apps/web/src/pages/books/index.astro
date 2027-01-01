@@ -1,0 +1,87 @@
+---
+import { getCollection } from "astro:content";
+import BookRow from "../../components/BookRow.astro";
+import PageSection from "../../components/PageSection.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import {
+  bookFromEntry,
+  currentlyReading,
+  formatTag,
+  listedBooks,
+  readGroups,
+} from "../../lib/books";
+import { listImagePriority } from "../../lib/imageSlots";
+
+const entries = await getCollection("books");
+const books = entries.map(bookFromEntry);
+
+const reading = currentlyReading(books);
+const groups = readGroups(books);
+const priorityById = new Map(
+  listedBooks(books).map((book, index) => [book.id, listImagePriority(index)]),
+);
+
+function loadingFor(id: string) {
+  return (
+    priorityById.get(id) ?? {
+      priority: false,
+      highPriority: false,
+    }
+  );
+}
+---
+
+<BaseLayout
+  pageTitle="Books"
+  description="Books Ryan Wilson is reading and has read."
+>
+  <PageSection title="Books" class="max-w-2xl mr-auto">
+    {
+      reading.length > 0 && (
+        <section class="space-y-3">
+          <h2 class="text-2xl">Currently reading</h2>
+          <ul class="space-y-4">
+            {reading.map((book) => {
+              const loading = loadingFor(book.id);
+              return (
+                <BookRow
+                  book={book}
+                  priority={loading.priority}
+                  highPriority={loading.highPriority}
+                />
+              );
+            })}
+          </ul>
+        </section>
+      )
+    }
+    <section class="space-y-5">
+      <h2 class="text-2xl">Read</h2>
+      {
+        groups.length > 0 ? (
+          groups.map((group) => (
+            <section class="space-y-3">
+              <h3 class="text-xl text-muted">
+                {group.tag ? formatTag(group.tag) : "Other"}
+              </h3>
+              <ul class="space-y-4">
+                {group.books.map((book) => {
+                  const loading = loadingFor(book.id);
+                  return (
+                    <BookRow
+                      book={book}
+                      priority={loading.priority}
+                      highPriority={loading.highPriority}
+                    />
+                  );
+                })}
+              </ul>
+            </section>
+          ))
+        ) : (
+          <p class="text-muted">None recorded so far! Will update Spring 2027</p>
+        )
+      }
+    </section>
+  </PageSection>
+</BaseLayout>

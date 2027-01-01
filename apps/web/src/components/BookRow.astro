@@ -1,0 +1,48 @@
+---
+import type { ImageMetadata } from "astro";
+import type { Book } from "../lib/books";
+import ResponsiveImage from "./ResponsiveImage.astro";
+import TextLink from "./TextLink.astro";
+
+interface Props {
+  book: Book;
+  priority?: boolean | undefined;
+  highPriority?: boolean | undefined;
+}
+
+const { book, priority = false, highPriority = false } = Astro.props;
+const cover = book.cover as ImageMetadata | undefined;
+const href = book.hasReview() ? book.reviewPath : undefined;
+---
+
+<li class="flex items-start gap-3">
+  {
+    cover && book.coverAlt && (
+      <ResponsiveImage
+        src={cover}
+        alt={book.coverAlt}
+        slot="book"
+        priority={priority}
+        highPriority={highPriority}
+        pictureClass="shrink-0"
+        class="block h-auto w-full"
+      />
+    )
+  }
+  <div class="min-w-0 pt-0.5">
+    <p class="text-lg leading-snug">
+      {href ? <TextLink href={href}>{book.title}</TextLink> : book.title}
+    </p>
+    <p class="text-sm text-muted">{book.authorsLabel}</p>
+    {
+      book.rating !== undefined && book.ratingLabel && (
+        <p
+          class="font-mono text-sm tracking-wide"
+          aria-label={`${book.rating} out of 5`}
+        >
+          {book.ratingLabel}
+        </p>
+      )
+    }
+  </div>
+</li>

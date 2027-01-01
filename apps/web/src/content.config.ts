@@ -1,6 +1,7 @@
 import { glob } from "astro/loaders";
 import { defineCollection } from "astro:content";
 import { z } from "astro/zod";
+import { bookSchema } from "./lib/books";
 
 const blogCollection = defineCollection({
   loader: glob({ pattern: "**/*.md", base: "./src/data/posts" }),
@@ -22,6 +23,12 @@ const blogCollection = defineCollection({
       }),
 });
 
+const booksCollection = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "./src/data/books" }),
+  schema: ({ image }) => bookSchema(image()),
+});
+
 export const collections = {
   blog: blogCollection,
+  books: booksCollection,
 };
